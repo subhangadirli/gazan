@@ -22,8 +22,14 @@ modules:
       - install -Dm755 rclone /app/bin/rclone
     sources:
       - type: archive
+        only-arches: [x86_64]
         url: https://github.com/rclone/rclone/releases/download/v1.74.1/rclone-v1.74.1-linux-amd64.zip
         sha256: 67df3059a6233b6e32e604bcd637654bb294ff86291b65ede77123e94818d911
+        strip-components: 1
+      - type: archive
+        only-arches: [aarch64]
+        url: https://github.com/rclone/rclone/releases/download/v1.74.1/rclone-v1.74.1-linux-arm64.zip
+        sha256: c816ed0e568de4dd1bba1a4d0cd47523d3dd54337dd5fde73f1b068857ecf877
         strip-components: 1
 
   - name: gazan
