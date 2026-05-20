@@ -22,8 +22,9 @@
   <icon type="stock">io.codeberg.subhagadirli.Gazan</icon>
   <launchable type="desktop-id">io.codeberg.subhagadirli.Gazan.desktop</launchable>
 
-  <url type="homepage">https://codeberg.org/subhangadirli/gazan</url>
+  <url type="vcs-browser">https://codeberg.org/subhangadirli/gazan</url>
   <url type="bugtracker">https://codeberg.org/subhangadirli/gazan/issues</url>
+  <url type="contact">mailto:subhanqedirli@protonmail.com</url>
 
   <recommends>
     <display_length compare="ge">768</display_length>
@@ -32,6 +33,21 @@
   <requires>
     <internet>always</internet>
   </requires>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-1.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-2.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-3.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-4.png</image>
+    </screenshot>
+  </screenshots>
 
   <releases>
     <release version="0.2.0" date="2026-05-12">
