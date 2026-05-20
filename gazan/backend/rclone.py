@@ -10,6 +10,38 @@ from pathlib import Path
 
 RCLONE_BIN = "rclone"
 
+_bg_procs: list[subprocess.Popen] = []
+_bg_lock = threading.Lock()
+
+
+def _run_tracked(args: list[str]) -> subprocess.CompletedProcess:
+    """Run a cancellable background rclone process (e.g. usage polling)."""
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    with _bg_lock:
+        _bg_procs.append(proc)
+    try:
+        stdout, stderr = proc.communicate()
+        return subprocess.CompletedProcess(args, proc.returncode, stdout, stderr)
+    finally:
+        with _bg_lock:
+            try:
+                _bg_procs.remove(proc)
+            except ValueError:
+                pass
+
+
+def _cancel_background_ops() -> None:
+    """Kill all tracked background rclone processes before starting OAuth."""
+    with _bg_lock:
+        procs = list(_bg_procs)
+        _bg_procs.clear()
+    for proc in procs:
+        try:
+            proc.kill()
+            proc.wait()
+        except OSError:
+            pass
+
 
 def is_flatpak() -> bool:
     return os.path.exists("/.flatpak-info")
@@ -223,22 +255,85 @@ def kill_oauth_proc(proc: subprocess.Popen) -> None:
 
 def _free_oauth_port(port: int = 53682) -> None:
     """Kill any process listening on the rclone OAuth callback port."""
+    # ss works outside Flatpak; inside the sandbox it runs but omits pid info,
+    # so we always also try the /proc/net/tcp path which works everywhere on Linux.
     try:
         result = subprocess.run(
             ["ss", "-tlnpH", f"sport = :{port}"],
             capture_output=True, text=True,
         )
+        for m in re.finditer(r"pid=(\d+)", result.stdout):
+            try:
+                os.kill(int(m.group(1)), signal.SIGKILL)
+            except OSError:
+                pass
     except FileNotFoundError:
-        return
-    for m in re.finditer(r"pid=(\d+)", result.stdout):
+        pass
+
+    _free_port_via_proc(port)
+
+
+def _is_port_free(port: int) -> bool:
+    import socket as _socket
+    with _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM) as s:
+        s.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
         try:
-            os.kill(int(m.group(1)), signal.SIGKILL)
+            s.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
+def _free_port_via_proc(port: int) -> None:
+    """Kill rclone processes when port is in use — Flatpak-safe.
+
+    Reading /proc/<pid>/fd/* for other processes is unreliable inside Flatpak's
+    sandbox, so we skip the fd-inode ownership check entirely: if the port is
+    occupied and rclone processes exist, they are the holders (all rclone here
+    is started by Gazan itself).
+    """
+    import glob
+    import time
+    port_hex = f"{port:04X}"
+
+    port_in_use = False
+    for tcp_file in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            with open(tcp_file, encoding="utf-8") as f:
+                for line in f:
+                    parts = line.split()
+                    if len(parts) >= 10 and parts[3] == "0A":
+                        if parts[1].split(":")[1] == port_hex:
+                            port_in_use = True
         except OSError:
             pass
 
+    if not port_in_use:
+        return
 
-def authorize_remote(remote_type: str) -> tuple[subprocess.Popen, str]:
+    for comm_path in glob.glob("/proc/[0-9]*/comm"):
+        try:
+            with open(comm_path, encoding="utf-8") as f:
+                if f.read().strip() == "rclone":
+                    pid = int(comm_path.split("/")[2])
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+        except (OSError, ValueError):
+            pass
+
+    time.sleep(0.15)
+
+
+def authorize_remote(
+    remote_type: str,
+    on_proc_started: "Callable[[subprocess.Popen], None] | None" = None,
+) -> tuple[subprocess.Popen, str]:
     """Run rclone authorize for OAuth providers. Opens the browser and blocks until done.
+
+    on_proc_started is called immediately after the rclone subprocess starts (before
+    communicate() blocks), allowing the caller to track and cancel the proc if needed.
 
     Returns (proc, token). The caller should use kill_oauth_proc(proc) to clean up
     if authorization is cancelled, as rclone may spawn child processes.
@@ -246,7 +341,26 @@ def authorize_remote(remote_type: str) -> tuple[subprocess.Popen, str]:
     Uses an isolated empty config so rclone doesn't try to refresh existing remotes'
     tokens during the new OAuth flow (which would conflict on port 53682).
     """
+    # Kill background usage-polling processes; any of them might have triggered
+    # a token-refresh webserver on port 53682 that would block rclone authorize.
+    _cancel_background_ops()
     _free_oauth_port()
+
+    # Wait up to 5 s for the port to be free, retrying the kill each attempt.
+    import time
+    for _ in range(10):
+        if _is_port_free(53682):
+            break
+        _free_port_via_proc(53682)
+        time.sleep(0.5)
+    else:
+        raise RcloneError(
+            "Port 53682 is still in use after trying to free it.\n"
+            "Another rclone process (e.g. a mounted drive refreshing its OAuth token) "
+            "is holding the port. Try unmounting your cloud drives and then adding the "
+            "new account."
+        )
+
     import tempfile
     tmp = tempfile.NamedTemporaryFile(suffix=".conf", delete=False)
     tmp.close()
@@ -264,6 +378,8 @@ def authorize_remote(remote_type: str) -> tuple[subprocess.Popen, str]:
             raise RcloneNotFoundError(
                 f"rclone binary not found (looked for '{RCLONE_BIN}')"
             ) from e
+        if on_proc_started is not None:
+            on_proc_started(proc)
         stdout, stderr = proc.communicate()
         # Kill the entire process group to clean up any child processes rclone may
         # have spawned (e.g. the OAuth callback webserver) that outlive the parent.
@@ -309,7 +425,7 @@ def update_remote(name: str, params: dict[str, str]) -> None:
 
 def get_remote_about(name: str) -> dict | None:
     import json
-    result = _run([RCLONE_BIN, "about", f"{name}:", "--json"])
+    result = _run_tracked([RCLONE_BIN, "about", f"{name}:", "--json"])
     if result.returncode != 0:
         return None
     try:

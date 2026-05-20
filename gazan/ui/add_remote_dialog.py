@@ -169,8 +169,10 @@ class AddRemoteDialog(Adw.Dialog):
 
         def worker() -> None:
             try:
-                proc, token = rclone.authorize_remote(provider.rclone_type)
-                self._oauth_proc = proc
+                proc, token = rclone.authorize_remote(
+                    provider.rclone_type,
+                    on_proc_started=lambda p: setattr(self, "_oauth_proc", p),
+                )
                 error: str | None = None
             except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
                 token = ""
