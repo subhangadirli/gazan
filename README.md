@@ -105,6 +105,8 @@ This project follows the [GNOME Code of Conduct](CODE_OF_CONDUCT.md).
 
 Provider icons sourced from [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) by Homarr Labs, licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
+Gazan uses [rclone](https://rclone.org/) as its backend, licensed under the [MIT License](https://github.com/rclone/rclone/blob/master/COPYING).
+
 ## License
 
 Gazan is free software released under the [GNU General Public License v3](LICENSE).
