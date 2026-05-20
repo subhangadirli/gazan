@@ -16,7 +16,7 @@
 
 - [ ] **Assertions used for control flow** (`gazan/ui/add_remote_dialog.py`) — `assert` statements guard OAuth and save logic; disabled by `python -O`. Replace with explicit `if`/`raise`.
 
-- [ ] **No guard in `GLib.idle_add` OAuth callback** (`gazan/ui/add_remote_dialog.py`) — if the dialog is closed before the idle callback fires, widget access will fail. Need a `self._closed` check inside the callback.
+- [x] **No guard in `GLib.idle_add` OAuth callback** (`gazan/ui/add_remote_dialog.py`) — fixed: `_closed` flag is set in `_on_dialog_closed` and checked in both `_on_oauth_ready` and `_on_save_done`.
 
 ## Minor
 
@@ -24,4 +24,4 @@
 
 - [ ] **Bare `except Exception` in `_load_image`** (`gazan/ui/icons.py`) — catches too broadly; use specific exception types like `GLib.Error`, `OSError`, `ValueError`.
 
-- [ ] **`APP_ID` / `APP_VERSION` not centralized** (`gazan/ui/window.py`) — defined in `window.py` instead of `application.py`, making version bumps error-prone.
+- [ ] **`APP_ID` / `APP_VERSION` not centralized** (`gazan/ui/window.py`, `gazan/application.py`) — `APP_ID` is duplicated in both files; `APP_VERSION` exists only in `window.py`. Both should be defined once in `application.py` and imported where needed.
