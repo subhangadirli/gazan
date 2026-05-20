@@ -22,6 +22,7 @@
   <icon type="stock">io.codeberg.subhagadirli.Gazan</icon>
   <launchable type="desktop-id">io.codeberg.subhagadirli.Gazan.desktop</launchable>
 
+  <url type="homepage">https://codeberg.org/subhangadirli/gazan</url>
   <url type="vcs-browser">https://codeberg.org/subhangadirli/gazan</url>
   <url type="bugtracker">https://codeberg.org/subhangadirli/gazan/issues</url>
   <url type="contact">mailto:subhanqedirli@protonmail.com</url>
