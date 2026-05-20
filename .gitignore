@@ -28,12 +28,10 @@ htmlcov/
 .ruff_cache/
 
 # Flatpak
-_build/
 build-dir/
 .flatpak-builder/
 repo/
 *.flatpak
-*.flatpak-builder/
 
 # IDE
 .vscode/
