@@ -70,6 +70,7 @@ class GazanWindow(Adw.ApplicationWindow):
             developers=["Subhan Gadirli https://codeberg.org/subhangadirli"],
         )
         dialog.add_credit_section("Contributors", ["Agil Mammadov https://codeberg.org/stiermid"])
+        dialog.add_credit_section("Third-party assets", ["Provider icons from dashboard-icons https://github.com/homarr-labs/dashboard-icons"])
         dialog.present(self)
 
     def _open_add_remote_dialog(self) -> None:

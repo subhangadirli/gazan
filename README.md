@@ -101,6 +101,10 @@ gazan/                         ← repo root
 
 This project follows the [GNOME Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Credits
+
+Provider icons sourced from [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) by Homarr Labs, licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
 ## License
 
 Gazan is free software released under the [GNU General Public License v3](LICENSE).
