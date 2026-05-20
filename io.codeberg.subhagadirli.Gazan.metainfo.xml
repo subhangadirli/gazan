@@ -31,9 +31,9 @@
     <display_length compare="ge">768</display_length>
   </recommends>
 
-  <requires>
+  <recommends>
     <internet>always</internet>
-  </requires>
+  </recommends>
 
   <screenshots>
     <screenshot type="default">
