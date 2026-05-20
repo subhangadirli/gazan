@@ -36,20 +36,24 @@
 
   <screenshots>
     <screenshot type="default">
-      <caption>Browse and manage your cloud files</caption>
-      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-1.png</image>
+      <caption>Manage your connected cloud accounts</caption>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-5.png</image>
     </screenshot>
     <screenshot>
-      <caption>Upload and download files with progress tracking</caption>
+      <caption>Choose from many cloud storage providers</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-2.png</image>
     </screenshot>
     <screenshot>
-      <caption>Add accounts for Google Drive, OneDrive, and more</caption>
+      <caption>Connect Google Drive with one click</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-3.png</image>
     </screenshot>
     <screenshot>
-      <caption>Mount cloud drives as local folders</caption>
+      <caption>Enter credentials for Proton Drive</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-4.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Empty state when no remotes are added</caption>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-1.png</image>
     </screenshot>
   </screenshots>
 

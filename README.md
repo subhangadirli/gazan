@@ -14,7 +14,7 @@ Browse, upload, download and manage cloud files on Linux with a GTK4 interface. 
 </p>
 <p align="center">
   <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-3.png" width="45%" />
-  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-4.png" width="45%" />
+  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-5.png" width="45%" />
 </p>
 
 ## Features
