@@ -37,15 +37,19 @@
 
   <screenshots>
     <screenshot type="default">
+      <caption>Browse and manage files across cloud storage providers</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-1.png</image>
     </screenshot>
     <screenshot>
+      <caption>Upload and download files with progress tracking</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-2.png</image>
     </screenshot>
     <screenshot>
+      <caption>Add cloud storage accounts including Google Drive, OneDrive, and Dropbox</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-3.png</image>
     </screenshot>
     <screenshot>
+      <caption>Mount cloud drives as local folders</caption>
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-4.png</image>
     </screenshot>
   </screenshots>
