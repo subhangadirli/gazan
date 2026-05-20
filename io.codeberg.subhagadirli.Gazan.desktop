@@ -9,3 +9,4 @@ Categories=GNOME;GTK;Network;FileTransfer;
 Keywords=cloud;rclone;files;gdrive;onedrive;dropbox;
 StartupNotify=true
 StartupWMClass=gazan
+X-GNOME-UsesNotifications=true

@@ -9,7 +9,7 @@
 - [x] Screenshots added
 
 ## Needs fixing
-- [ ] Add `X-GNOME-UsesNotifications=true` to desktop file (app sends notifications)
+- [x] Add `X-GNOME-UsesNotifications=true` to desktop file (app sends notifications)
 - [ ] `--filesystem=home` in Flatpak manifest is broad — prepare justification for reviewers
 - [ ] Add captions to screenshots in metainfo
 - [ ] Change `<requires><internet>always</internet></requires>` to `<recommends>`
