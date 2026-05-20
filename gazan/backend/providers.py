@@ -157,8 +157,16 @@ PROVIDERS: list[Provider] = [
 ]
 
 
-def find_provider(rclone_type: str) -> Provider | None:
-    for p in PROVIDERS:
-        if p.rclone_type == rclone_type:
-            return p
-    return None
+def find_provider(rclone_type: str, vendor: str | None = None) -> Provider | None:
+    matches = [p for p in PROVIDERS if p.rclone_type == rclone_type]
+    if not matches:
+        return None
+    if vendor is None or len(matches) == 1:
+        return matches[0]
+    # Multiple providers share this rclone_type (webdav variants).
+    # Prefer one whose vendor field is locked to exactly this single value.
+    for p in matches:
+        for f in p.fields:
+            if f.key == "vendor" and len(f.choices) == 1 and f.choices[0][0] == vendor:
+                return p
+    return matches[0]

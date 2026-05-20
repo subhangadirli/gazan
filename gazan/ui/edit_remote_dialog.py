@@ -85,6 +85,9 @@ class EditRemoteDialog(Adw.Dialog):
     def _build_form(self, config: dict[str, str]) -> bool:
         if self._closed:
             return False
+        resolved = find_provider(self._remote["type"], config.get("vendor"))
+        if resolved is not None:
+            self._provider = resolved
         provider = self._provider
         assert provider is not None
 

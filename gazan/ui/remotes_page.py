@@ -118,6 +118,11 @@ class RemotesPage(Gtk.Box):
         def worker() -> None:
             try:
                 remotes = rclone.list_remotes()
+                configs = rclone.get_all_remote_configs()
+                for r in remotes:
+                    vendor = configs.get(r["name"], {}).get("vendor")
+                    if vendor:
+                        r["vendor"] = vendor
                 error: BaseException | None = None
             except rclone.RcloneNotFoundError as e:
                 remotes = []
@@ -145,7 +150,7 @@ class RemotesPage(Gtk.Box):
 
         for remote in remotes:
             row = Adw.ActionRow(title=remote["name"], subtitle=remote["type"])
-            p = find_provider(remote["type"])
+            p = find_provider(remote["type"], remote.get("vendor"))
             icon = icons.provider_image(p.icon_file if p else None, size=32)
             row.add_prefix(icon)
             self._add_row_actions(row, remote)

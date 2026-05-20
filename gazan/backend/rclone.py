@@ -413,6 +413,17 @@ def get_remote_config(name: str) -> dict[str, str]:
         return {}
 
 
+def get_all_remote_configs() -> dict[str, dict[str, str]]:
+    import json
+    result = _run([RCLONE_BIN, "config", "dump"])
+    if result.returncode != 0:
+        return {}
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return {}
+
+
 def update_remote(name: str, params: dict[str, str]) -> None:
     args = [RCLONE_BIN, "config", "update", name, "--obscure"]
     for key, value in params.items():
