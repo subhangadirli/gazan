@@ -11,6 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
 
 from gazan.ui import icons  # noqa: E402
+from gazan.ui.edit_remote_dialog import EditRemoteDialog  # noqa: E402
 from gazan.ui.transfer_panel import TransferPanel  # noqa: E402
 from gazan.backend import rclone  # noqa: E402
 from gazan.backend import config as gazan_config  # noqa: E402
@@ -216,6 +217,13 @@ class RemotesPage(Gtk.Box):
         sync_btn.add_css_class("flat")
         sync_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_sync_dialog(remote)))
 
+        provider = find_provider(remote["type"], remote.get("vendor"))
+        edit_btn: Gtk.Button | None = None
+        if provider is not None and provider.auth_kind == "credentials" and provider.supports_edit:
+            edit_btn = Gtk.Button(label="Edit")
+            edit_btn.add_css_class("flat")
+            edit_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_edit_dialog(remote)))
+
         rename_btn = Gtk.Button(label="Rename")
         rename_btn.add_css_class("flat")
         rename_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_rename_dialog(remote)))
@@ -225,6 +233,8 @@ class RemotesPage(Gtk.Box):
         delete_btn.connect("clicked", lambda _b: (popover.popdown(), self._confirm_delete(remote)))
 
         menu_box.append(sync_btn)
+        if edit_btn is not None:
+            menu_box.append(edit_btn)
         menu_box.append(rename_btn)
         menu_box.append(delete_btn)
         popover.set_child(menu_box)
@@ -604,6 +614,18 @@ class RemotesPage(Gtk.Box):
             self._on_status_message(f"Sync failed: {error}")
             self._send_notification("Sync failed", f'"{remote_name}": {error}', error=True)
         return False
+
+    # ── edit ─────────────────────────────────────────────────────────────────
+
+    def _open_edit_dialog(self, remote: dict) -> None:
+        dialog = EditRemoteDialog(
+            remote=remote,
+            on_remote_updated=self._on_remote_updated,
+        )
+        dialog.present(self.get_root())
+
+    def _on_remote_updated(self, name: str) -> None:
+        self._on_status_message(f"Updated {name}")
 
     # ── rename ───────────────────────────────────────────────────────────────
 

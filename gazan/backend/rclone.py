@@ -13,6 +13,7 @@ RCLONE_BIN = "rclone"
 
 _bg_procs: list[subprocess.Popen] = []
 _bg_lock = threading.Lock()
+_config_path_cache: Path | None = None
 
 
 def _run_tracked(args: list[str]) -> subprocess.CompletedProcess:
@@ -150,13 +151,17 @@ def list_remotes() -> list[dict]:
 
 
 def _get_config_path() -> Path:
+    global _config_path_cache
+    if _config_path_cache is not None:
+        return _config_path_cache
     result = _run([RCLONE_BIN, "config", "file"])
     if result.returncode != 0:
         raise RcloneError("Could not determine rclone config file path")
     for line in result.stdout.strip().splitlines():
         stripped = line.strip()
         if stripped and not stripped.lower().startswith("configuration"):
-            return Path(stripped)
+            _config_path_cache = Path(stripped)
+            return _config_path_cache
     raise RcloneError("Could not parse rclone config file path")
 
 

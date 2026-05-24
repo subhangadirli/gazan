@@ -19,6 +19,7 @@ class Provider:
     auth_kind: str
     fields: list[ProviderField] = field(default_factory=list)
     show_intro: bool = False     # show instructional page before starting OAuth
+    supports_edit: bool = True   # False when editing credentials in-app has no effect
 
 
 PROVIDERS: list[Provider] = [
@@ -31,6 +32,7 @@ PROVIDERS: list[Provider] = [
             ProviderField("username", "Email", "text", placeholder="you@proton.me"),
             ProviderField("password", "Password", "password"),
         ],
+        supports_edit=False,
     ),
     Provider(
         rclone_type="drive",

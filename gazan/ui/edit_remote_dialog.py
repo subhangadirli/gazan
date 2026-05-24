@@ -41,6 +41,7 @@ class EditRemoteDialog(Adw.Dialog):
         self._save_button = save_button
         toolbar.add_top_bar(header)
         self.set_child(toolbar)
+        self._toolbar = toolbar
 
         provider = self._provider
         if provider is None or provider.auth_kind in ("oauth", "terminal"):
@@ -48,15 +49,23 @@ class EditRemoteDialog(Adw.Dialog):
             save_button.set_sensitive(False)
             return
 
-        # Load current config to pre-fill fields
-        spinner = Gtk.Spinner(spinning=True)
-        spinner.set_size_request(48, 48)
-        spinner.set_halign(Gtk.Align.CENTER)
-        spinner.set_valign(Gtk.Align.CENTER)
-        toolbar.set_content(spinner)
-        self._toolbar = toolbar
+        try:
+            config = rclone.get_remote_config(remote["name"])
+        except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+            toolbar.set_content(
+                Adw.StatusPage(
+                    icon_name="dialog-error-symbolic",
+                    title="Couldn't load remote settings",
+                    description=str(e),
+                )
+            )
+            save_button.set_sensitive(False)
+            return
 
-        threading.Thread(target=self._load_and_build, daemon=True).start()
+        resolved = find_provider(remote["type"], config.get("vendor"))
+        if resolved is not None:
+            self._provider = resolved
+        toolbar.set_content(self._build_form(config))
 
     def _build_unsupported_page(self, provider: Provider | None) -> Gtk.Widget:
         if provider is None:
@@ -78,37 +87,10 @@ class EditRemoteDialog(Adw.Dialog):
             description=description,
         )
 
-    def _load_and_build(self) -> None:
-        try:
-            config = rclone.get_remote_config(self._remote["name"])
-        except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
-            GLib.idle_add(self._on_load_error, str(e))
-            return
-        GLib.idle_add(self._build_form, config)
-
-    def _on_load_error(self, message: str) -> bool:
-        if self._closed:
-            return False
-        self._toolbar.set_content(
-            Adw.StatusPage(
-                icon_name="dialog-error-symbolic",
-                title="Couldn't load remote settings",
-                description=message,
-            )
-        )
-        if self._save_button is not None:
-            self._save_button.set_sensitive(False)
-        return False
-
-    def _build_form(self, config: dict[str, str]) -> bool:
-        if self._closed:
-            return False
-        resolved = find_provider(self._remote["type"], config.get("vendor"))
-        if resolved is not None:
-            self._provider = resolved
+    def _build_form(self, config: dict[str, str]) -> Gtk.Widget:
         provider = self._provider
         if provider is None:
-            return False
+            return Adw.StatusPage(icon_name="dialog-error-symbolic", title="Unknown provider")
 
         group = Adw.PreferencesGroup(
             title=provider.display_name,
@@ -132,8 +114,7 @@ class EditRemoteDialog(Adw.Dialog):
 
         scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         scrolled.set_child(clamp)
-        self._toolbar.set_content(scrolled)
-        return False
+        return scrolled
 
     def _make_field_widget(self, f, current_value: str) -> Gtk.Widget:
         if f.kind == "text":
