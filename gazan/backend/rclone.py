@@ -413,7 +413,7 @@ def get_remote_config(name: str) -> dict[str, str]:
     import json
     result = _run([RCLONE_BIN, "config", "dump"])
     if result.returncode != 0:
-        return {}
+        raise RcloneError(result.stderr.strip() or "rclone returned a non-zero exit code")
     try:
         return json.loads(result.stdout).get(name, {})
     except (json.JSONDecodeError, KeyError):

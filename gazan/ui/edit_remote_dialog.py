@@ -79,8 +79,26 @@ class EditRemoteDialog(Adw.Dialog):
         )
 
     def _load_and_build(self) -> None:
-        config = rclone.get_remote_config(self._remote["name"])
+        try:
+            config = rclone.get_remote_config(self._remote["name"])
+        except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+            GLib.idle_add(self._on_load_error, str(e))
+            return
         GLib.idle_add(self._build_form, config)
+
+    def _on_load_error(self, message: str) -> bool:
+        if self._closed:
+            return False
+        self._toolbar.set_content(
+            Adw.StatusPage(
+                icon_name="dialog-error-symbolic",
+                title="Couldn't load remote settings",
+                description=message,
+            )
+        )
+        if self._save_button is not None:
+            self._save_button.set_sensitive(False)
+        return False
 
     def _build_form(self, config: dict[str, str]) -> bool:
         if self._closed:
