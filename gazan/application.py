@@ -8,8 +8,6 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
-from gazan.ui.window import GazanWindow  # noqa: E402
-
 APP_ID = "io.codeberg.subhagadirli.Gazan"
 APP_VERSION = "0.3.0"
 _ASSETS_DIR = Path(__file__).parent / "assets"
@@ -30,6 +28,7 @@ class GazanApplication(Adw.Application):
             theme.add_search_path(str(_ASSETS_DIR))
 
     def do_activate(self) -> None:
+        from gazan.ui.window import GazanWindow  # noqa: E402
         window = self.props.active_window
         if window is None:
             window = GazanWindow(application=self)
