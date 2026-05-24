@@ -499,6 +499,9 @@ class RemotesPage(Gtk.Box):
     # ── sync ─────────────────────────────────────────────────────────────────
 
     def _open_sync_dialog(self, remote: dict) -> None:
+        if self._transfer_panel.is_active():
+            self._on_status_message("A sync is already in progress")
+            return
         dialog = Adw.Dialog()
         dialog.set_title(f"Sync {remote['name']}")
         dialog.set_content_width(520)

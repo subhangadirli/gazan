@@ -40,9 +40,9 @@
 
 - [x] **`_mount_procs` typed as `dict[str, object]`** (`gazan/ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
 
-- [ ] **Edit dialog `find_provider` called without vendor at init** (`gazan/ui/edit_remote_dialog.py`) — `find_provider(remote["type"])` on line 28 ignores the `"vendor"` key already present in the remote dict. For Nextcloud/ownCloud/SharePoint remotes `self._provider` is the plain WebDAV provider until `_build_form` corrects it. Not user-visible today (all WebDAV variants share `auth_kind="credentials"`), but any code path that reads `self._provider` before the background thread completes will see the wrong provider. Fix: `find_provider(remote["type"], remote.get("vendor"))`.
+- [x] **Edit dialog `find_provider` called without vendor at init** (`gazan/ui/edit_remote_dialog.py`) — `find_provider(remote["type"])` on line 28 ignores the `"vendor"` key already present in the remote dict. For Nextcloud/ownCloud/SharePoint remotes `self._provider` is the plain WebDAV provider until `_build_form` corrects it. Not user-visible today (all WebDAV variants share `auth_kind="credentials"`), but any code path that reads `self._provider` before the background thread completes will see the wrong provider. Fix: `find_provider(remote["type"], remote.get("vendor"))`.
 
-- [ ] **No guard against starting a second sync while one is running** (`gazan/ui/remotes_page.py`) — the Sync dialog opens fresh each time with no indication that a sync is already active. Clicking Run again triggers the concurrent-process leak above. Fix: disable the sync menu item or show a "sync in progress" state while `TransferPanel` is active.
+- [x] **No guard against starting a second sync while one is running** (`gazan/ui/remotes_page.py`) — the Sync dialog opens fresh each time with no indication that a sync is already active. Clicking Run again triggers the concurrent-process leak above. Fix: disable the sync menu item or show a "sync in progress" state while `TransferPanel` is active.
 
 - [x] **Bare `except Exception` in `_load_image`** (`gazan/ui/icons.py`) — catches too broadly; use specific exception types like `GLib.Error`, `OSError`, `ValueError`.
 

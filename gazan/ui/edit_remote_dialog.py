@@ -25,7 +25,7 @@ class EditRemoteDialog(Adw.Dialog):
 
         self._remote = remote
         self._on_remote_updated = on_remote_updated
-        self._provider = find_provider(remote["type"])
+        self._provider = find_provider(remote["type"], remote.get("vendor"))
         self._field_widgets: dict[str, Gtk.Widget] = {}
         self._save_button: Gtk.Button | None = None
         self._closed = False
