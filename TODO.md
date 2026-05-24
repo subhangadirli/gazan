@@ -52,7 +52,7 @@
 
 - [x] **`APP_ID` / `APP_VERSION` not centralized** (`gazan/ui/window.py`, `gazan/application.py`) — `APP_ID` is duplicated in both files; `APP_VERSION` exists only in `window.py`. Both should be defined once in `application.py` and imported where needed.
 
-- [ ] **`AGENTS.md` Known Bugs section is stale** — still lists all the bugs above as unfixed. Should be updated to reflect current state.
+- [x] **`AGENTS.md` Known Bugs section is stale** — still lists all the bugs above as unfixed. Should be updated to reflect current state.
 
 ---
 

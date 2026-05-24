@@ -51,7 +51,7 @@ gazan/
 - Cancel sends `SIGTERM` to the rclone process.
 
 ### Mount / unmount (`rclone.py` + `remotes_page.py`)
-- `mount_remote()` runs `rclone mount <remote>: <path> --vfs-cache-mode full` then sleeps 1.5 s to detect immediate failure (fragile — see BUGS.md).
+- `mount_remote()` runs `rclone mount <remote>: <path> --vfs-cache-mode full` then polls `mount_path.is_mount()` in a loop (100 ms interval, 10 s deadline) to detect success or immediate failure.
 - `unmount_remote()` tries `proc.terminate()` if a tracked proc exists, otherwise `fusermount3 -u`.
 - Inside Flatpak, mounting is not available; the UI shows a dialog with the manual rclone command and a Copy button.
 - Active mounts are detected from `/proc/mounts` (fstype `fuse.rclone`) at startup and after refresh.
@@ -68,22 +68,20 @@ gazan/
 - All rclone calls are off the GTK main thread; results return via `GLib.idle_add`. Never call `_run()` or any subprocess function from a widget callback directly.
 - Keep provider metadata in `providers.py`; never hardcode provider strings in UI files.
 - Maintain Python type hints throughout.
-- `APP_ID` and `APP_VERSION` are currently duplicated in `application.py` and `window.py` — consolidate into `application.py` and import from there when touching either file.
 - Flatpak sandbox limitations: no FUSE mounts, no `ss` pid info. `_free_port_via_proc()` handles the port-free path that works inside the sandbox.
 - Asset paths are relative to the installed package; use `importlib.resources.files("gazan")` (as in `icons.py`) rather than `__file__`-relative paths for assets.
 - Respect the packaging setup in `pyproject.toml`; keep asset globs in `[tool.setuptools.package-data]` up to date when adding new assets.
 
 ---
 
-## Known Bugs (from BUGS.md)
+## Known Bugs (see TODO.md for full list)
 
-- **ComboRow invalid selection not handled** (`ui/add_remote_dialog.py`) — `ComboRow.get_selected()` can return `GTK_INVALID_LIST_POSITION`; must guard before indexing into `f.choices`.
-- **Placeholder text never displayed** (`ui/add_remote_dialog.py`) — `_make_field_widget()` does not call `set_placeholder_text()` even though `ProviderField.placeholder` is set.
-- **No process cleanup on app exit** (`application.py`) — mount/sync rclone procs are not terminated on window close.
-- **`time.sleep(1.5)` in mount path** (`rclone.py:mount_remote`) — should poll the mountpoint instead.
-- **Assertions used for control flow** (`ui/add_remote_dialog.py`) — replace `assert` with explicit `if`/`raise` so `-O` doesn't silently skip guards.
-- **`_mount_procs` typed as `dict[str, object]`** (`ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
-- **Bare `except Exception` in `_load_image`** (`ui/icons.py`) — narrow to `GLib.Error`, `OSError`, `ValueError`.
+All previously known bugs have been fixed. Open items are tracked in `TODO.md`. Current open features:
+
+- **Usage info goes stale** (`ui/remotes_page.py`) — `_fetch_usage` is called once at load; no periodic refresh or manual refresh button.
+- **No system notification on successful mount** (`ui/remotes_page.py`) — mount success shows a toast only; if the window is in the background the user gets no feedback.
+- **No rename remote** (`ui/remotes_page.py`, `backend/rclone.py`) — rclone supports `rclone config rename` but there is no UI for it.
+- **Mount directory not persisted** (`ui/remotes_page.py`) — the chosen mount path resets to the default on each open.
 
 ---
 
