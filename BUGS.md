@@ -28,6 +28,10 @@
 
 - [x] **No guard in `GLib.idle_add` OAuth callback** (`gazan/ui/add_remote_dialog.py`) — fixed: `_closed` flag is set in `_on_dialog_closed` and checked in both `_on_oauth_ready` and `_on_save_done`.
 
+- [ ] **Concurrent sync leaks first process** (`gazan/ui/remotes_page.py`, `gazan/ui/transfer_panel.py`) — `_run_sync` calls `TransferPanel.start()` which overwrites `_proc` without terminating the previous one. The first rclone sync process runs uncancellable and untracked; when it finishes its `on_done` fires `finish()`, hiding the panel while the second sync is still running. Fix: terminate any existing proc in `TransferPanel.start()`, or disable the Run button while a sync is active.
+
+- [ ] **`list_remotes()` swallows rclone errors** (`gazan/backend/rclone.py`) — if rclone is found but exits non-zero (e.g. corrupt config, permission error), `list_remotes()` returns `[]` and `get_all_remote_configs()` returns `{}` silently. `_load_remotes` only catches `RcloneNotFoundError`, so the UI shows the "No cloud storage" empty page instead of the error page. Fix: raise `RcloneError` on non-zero return in both functions and catch it alongside `RcloneNotFoundError` in `_load_remotes`.
+
 ## Minor
 
 - [x] **`__version__` stale** (`gazan/__init__.py`) — reports `"0.2.0"` while the project is at `0.3.0`.
@@ -35,6 +39,10 @@
 - [x] **`_on_mount_done` parameter typed as `object`** (`gazan/ui/remotes_page.py`) — `proc: object` should be `proc: subprocess.Popen | None`.
 
 - [x] **`_mount_procs` typed as `dict[str, object]`** (`gazan/ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
+
+- [ ] **Edit dialog `find_provider` called without vendor at init** (`gazan/ui/edit_remote_dialog.py`) — `find_provider(remote["type"])` on line 28 ignores the `"vendor"` key already present in the remote dict. For Nextcloud/ownCloud/SharePoint remotes `self._provider` is the plain WebDAV provider until `_build_form` corrects it. Not user-visible today (all WebDAV variants share `auth_kind="credentials"`), but any code path that reads `self._provider` before the background thread completes will see the wrong provider. Fix: `find_provider(remote["type"], remote.get("vendor"))`.
+
+- [ ] **No guard against starting a second sync while one is running** (`gazan/ui/remotes_page.py`) — the Sync dialog opens fresh each time with no indication that a sync is already active. Clicking Run again triggers the concurrent-process leak above. Fix: disable the sync menu item or show a "sync in progress" state while `TransferPanel` is active.
 
 - [x] **Bare `except Exception` in `_load_image`** (`gazan/ui/icons.py`) — catches too broadly; use specific exception types like `GLib.Error`, `OSError`, `ValueError`.
 
