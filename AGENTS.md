@@ -80,7 +80,6 @@ All previously known bugs have been fixed. Open items are tracked in `TODO.md`. 
 
 - **Usage info goes stale** (`ui/remotes_page.py`) — `_fetch_usage` is called once at load; no periodic refresh or manual refresh button.
 - **No system notification on successful mount** (`ui/remotes_page.py`) — mount success shows a toast only; if the window is in the background the user gets no feedback.
-- **No rename remote** (`ui/remotes_page.py`, `backend/rclone.py`) — rclone supports `rclone config rename` but there is no UI for it.
 - **Mount directory not persisted** (`ui/remotes_page.py`) — the chosen mount path resets to the default on each open.
 
 ---

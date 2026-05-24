@@ -62,6 +62,6 @@
 
 - [ ] **No system notification on successful mount** (`gazan/ui/remotes_page.py`) — mount failure sends a `Gio.Notification`, but mount success only shows a toast. If the window is in the background the user gets no feedback. Send a notification on success too.
 
-- [ ] **No rename remote** (`gazan/ui/remotes_page.py`, `gazan/backend/rclone.py`) — rclone supports `rclone config rename` but Gazan has no UI for it. The edit dialog only edits credentials, not the remote's name.
+- [x] **No rename remote** (`gazan/ui/remotes_page.py`, `gazan/backend/rclone.py`) — rclone supports `rclone config rename` but Gazan has no UI for it. The edit dialog only edits credentials, not the remote's name.
 
 - [ ] **Mount directory not persisted** (`gazan/ui/remotes_page.py`) — if a remote is mounted to a non-default path, the mount dialog resets to `~/Sync/<name>` next time it is opened. The chosen path should be remembered per remote.

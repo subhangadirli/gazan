@@ -489,30 +489,59 @@ def authorize_remote(
             pass
 
 
+def rename_remote(old_name: str, new_name: str) -> None:
+    import configparser
+    config_path = _get_config_path()
+    config = configparser.RawConfigParser()
+    config.optionxform = str
+    if config_path.exists():
+        config.read(str(config_path), encoding="utf-8")
+    if not config.has_section(old_name):
+        raise RcloneError(f"Remote '{old_name}' not found in config")
+    items = list(config.items(old_name))
+    config.remove_section(old_name)
+    config.add_section(new_name)
+    for key, value in items:
+        config.set(new_name, key, value)
+    with open(config_path, "w", encoding="utf-8") as f:
+        config.write(f)
+
+
 def delete_remote(name: str) -> None:
     _run_checked([RCLONE_BIN, "config", "delete", name])
 
 
+def _read_config_file() -> "configparser.RawConfigParser":
+    import configparser
+    config_path = _get_config_path()
+    config = configparser.RawConfigParser()
+    config.optionxform = str  # preserve key case
+    config.read(str(config_path), encoding="utf-8")
+    return config
+
+
 def get_remote_config(name: str) -> dict[str, str]:
-    import json
-    result = _run([RCLONE_BIN, "config", "dump"])
-    if result.returncode != 0:
-        raise RcloneError(result.stderr.strip() or "rclone returned a non-zero exit code")
+    import configparser
     try:
-        return json.loads(result.stdout).get(name, {})
-    except (json.JSONDecodeError, KeyError):
-        return {}
+        config = _read_config_file()
+    except RcloneError:
+        raise
+    except configparser.Error as e:
+        raise RcloneError(f"Could not parse rclone config: {e}") from e
+    if config.has_section(name):
+        return dict(config.items(name))
+    return {}
 
 
 def get_all_remote_configs() -> dict[str, dict[str, str]]:
-    import json
-    result = _run([RCLONE_BIN, "config", "dump"])
-    if result.returncode != 0:
-        raise RcloneError(result.stderr.strip() or "rclone returned a non-zero exit code")
+    import configparser
     try:
-        return json.loads(result.stdout)
-    except json.JSONDecodeError:
-        return {}
+        config = _read_config_file()
+    except RcloneError:
+        raise
+    except configparser.Error as e:
+        raise RcloneError(f"Could not parse rclone config: {e}") from e
+    return {section: dict(config.items(section)) for section in config.sections()}
 
 
 def update_remote(name: str, params: dict[str, str]) -> None:

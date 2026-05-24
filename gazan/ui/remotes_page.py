@@ -11,7 +11,6 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
 
 from gazan.ui import icons  # noqa: E402
-from gazan.ui.edit_remote_dialog import EditRemoteDialog  # noqa: E402
 from gazan.ui.transfer_panel import TransferPanel  # noqa: E402
 from gazan.backend import rclone  # noqa: E402
 from gazan.backend import config as gazan_config  # noqa: E402
@@ -217,16 +216,16 @@ class RemotesPage(Gtk.Box):
         sync_btn.add_css_class("flat")
         sync_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_sync_dialog(remote)))
 
-        edit_btn = Gtk.Button(label="Edit")
-        edit_btn.add_css_class("flat")
-        edit_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_edit_dialog(remote)))
+        rename_btn = Gtk.Button(label="Rename")
+        rename_btn.add_css_class("flat")
+        rename_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_rename_dialog(remote)))
 
         delete_btn = Gtk.Button(label="Delete")
         delete_btn.add_css_class("destructive-action")
         delete_btn.connect("clicked", lambda _b: (popover.popdown(), self._confirm_delete(remote)))
 
         menu_box.append(sync_btn)
-        menu_box.append(edit_btn)
+        menu_box.append(rename_btn)
         menu_box.append(delete_btn)
         popover.set_child(menu_box)
 
@@ -606,17 +605,68 @@ class RemotesPage(Gtk.Box):
             self._send_notification("Sync failed", f'"{remote_name}": {error}', error=True)
         return False
 
-    # ── edit ─────────────────────────────────────────────────────────────────
+    # ── rename ───────────────────────────────────────────────────────────────
 
-    def _open_edit_dialog(self, remote: dict) -> None:
-        dialog = EditRemoteDialog(
-            remote=remote,
-            on_remote_updated=self._on_remote_updated,
+    def _open_rename_dialog(self, remote: dict) -> None:
+        old_name = remote["name"]
+        dialog = Adw.Dialog()
+        dialog.set_title(f"Rename {old_name}")
+        dialog.set_content_width(520)
+
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        rename_button = Gtk.Button(label="Rename")
+        rename_button.add_css_class("suggested-action")
+        header.pack_end(rename_button)
+        toolbar.add_top_bar(header)
+
+        group = Adw.PreferencesGroup(title="New name")
+        name_row = Adw.EntryRow(title="Remote name")
+        name_row.set_text(old_name)
+        group.add(name_row)
+
+        clamp = Adw.Clamp(maximum_size=560, margin_top=12, margin_bottom=12)
+        clamp.set_child(group)
+        toolbar.set_content(clamp)
+        dialog.set_child(toolbar)
+
+        rename_button.connect(
+            "clicked",
+            lambda _b: self._run_rename(old_name, name_row.get_text().strip(), dialog),
         )
         dialog.present(self.get_root())
 
-    def _on_remote_updated(self, name: str) -> None:
-        self._on_status_message(f"Updated {name}")
+    def _run_rename(self, old_name: str, new_name: str, dialog: Adw.Dialog) -> None:
+        if not new_name:
+            self._on_status_message("Remote name is required")
+            return
+        if new_name == old_name:
+            dialog.close()
+            return
+        dialog.close()
+        self._on_status_message(f"Renaming {old_name}…")
+
+        def worker() -> None:
+            try:
+                rclone.rename_remote(old_name, new_name)
+                error: str | None = None
+            except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+                error = str(e)
+            GLib.idle_add(self._on_rename_done, old_name, new_name, error)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _on_rename_done(self, old_name: str, new_name: str, error: str | None) -> bool:
+        if error is not None:
+            self._on_status_message(f"Rename failed: {error}")
+            return False
+        if old_name in self._mount_dirs:
+            self._mount_dirs[new_name] = self._mount_dirs.pop(old_name)
+        if old_name in self._mount_procs:
+            self._mount_procs[new_name] = self._mount_procs.pop(old_name)
+        self._on_status_message(f"Renamed {old_name} to {new_name}")
+        self.refresh()
+        return False
 
     # ── delete ────────────────────────────────────────────────────────────────
 
