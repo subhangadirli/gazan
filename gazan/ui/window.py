@@ -7,9 +7,7 @@ from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
 from gazan.ui.add_remote_dialog import AddRemoteDialog  # noqa: E402
 from gazan.ui.remotes_page import RemotesPage  # noqa: E402
-
-APP_VERSION = "0.3.0"
-APP_ID = "io.codeberg.subhagadirli.Gazan"
+from gazan.application import APP_ID, APP_VERSION  # noqa: E402
 
 
 class GazanWindow(Adw.ApplicationWindow):

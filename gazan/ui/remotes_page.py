@@ -10,8 +10,6 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
 
-_APP_ID = "io.codeberg.subhagadirli.Gazan"
-
 from gazan.ui import icons  # noqa: E402
 from gazan.ui.edit_remote_dialog import EditRemoteDialog  # noqa: E402
 from gazan.ui.transfer_panel import TransferPanel  # noqa: E402
