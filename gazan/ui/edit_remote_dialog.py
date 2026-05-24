@@ -89,7 +89,8 @@ class EditRemoteDialog(Adw.Dialog):
         if resolved is not None:
             self._provider = resolved
         provider = self._provider
-        assert provider is not None
+        if provider is None:
+            return False
 
         group = Adw.PreferencesGroup(
             title=provider.display_name,
@@ -120,10 +121,13 @@ class EditRemoteDialog(Adw.Dialog):
         if f.kind == "text":
             row = Adw.EntryRow(title=f.label)
             row.set_text(current_value)
+            if f.placeholder:
+                row.set_placeholder_text(f.placeholder)
             return row
         if f.kind == "password":
             row = Adw.PasswordEntryRow(title=f.label)
-            # Don't pre-fill passwords; placeholder explains why
+            if f.placeholder:
+                row.set_placeholder_text(f.placeholder)
             row.set_show_apply_button(False)
             return row
         if f.kind == "choice":
@@ -137,7 +141,8 @@ class EditRemoteDialog(Adw.Dialog):
 
     def _on_save(self, button: Gtk.Button) -> None:
         provider = self._provider
-        assert provider is not None
+        if provider is None:
+            return
 
         params: dict[str, str] = {}
         for f in provider.fields:
@@ -146,6 +151,9 @@ class EditRemoteDialog(Adw.Dialog):
                 continue
             if f.kind == "choice":
                 idx = widget.get_selected()
+                if idx == Gtk.INVALID_LIST_POSITION:
+                    self._show_error("Missing information", f"{f.label} is required")
+                    return
                 params[f.key] = f.choices[idx][0]
             else:
                 text = widget.get_text().strip()
@@ -161,7 +169,6 @@ class EditRemoteDialog(Adw.Dialog):
         button.set_child(spinner)
 
         name = self._remote["name"]
-        rtype = self._remote["type"]
 
         def worker() -> None:
             try:
@@ -181,7 +188,8 @@ class EditRemoteDialog(Adw.Dialog):
             self.close()
             return False
 
-        assert self._save_button is not None
+        if self._save_button is None:
+            return False
         self._save_button.set_sensitive(True)
         self._save_button.set_child(None)
         self._save_button.set_label("Save")

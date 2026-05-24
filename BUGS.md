@@ -18,13 +18,13 @@
 
 - [x] **Assertions used for control flow** (`gazan/ui/add_remote_dialog.py`) — `assert` statements guard OAuth and save logic; disabled by `python -O`. Replace with explicit `if`/`raise`.
 
-- [ ] **Assertions used for control flow** (`gazan/ui/edit_remote_dialog.py`) — three `assert` statements in `_build_form`, `_on_save`, and `_on_save_done`; disabled by `python -O`. Replace with explicit `if`/`raise`.
+- [x] **Assertions used for control flow** (`gazan/ui/edit_remote_dialog.py`) — three `assert` statements in `_build_form`, `_on_save`, and `_on_save_done`; disabled by `python -O`. Replace with explicit `if`/`raise`.
 
-- [ ] **ComboRow invalid selection not handled** (`gazan/ui/edit_remote_dialog.py`) — `_on_save` calls `widget.get_selected()` and indexes into `f.choices` without guarding against `GTK_INVALID_LIST_POSITION`. Same crash as the fixed bug in `add_remote_dialog.py`.
+- [x] **ComboRow invalid selection not handled** (`gazan/ui/edit_remote_dialog.py`) — `_on_save` calls `widget.get_selected()` and indexes into `f.choices` without guarding against `GTK_INVALID_LIST_POSITION`. Same crash as the fixed bug in `add_remote_dialog.py`.
 
-- [ ] **Placeholder text never displayed** (`gazan/ui/edit_remote_dialog.py`) — `_make_field_widget()` never calls `set_placeholder_text()`. Same bug as the fixed one in `add_remote_dialog.py`.
+- [x] **Placeholder text never displayed** (`gazan/ui/edit_remote_dialog.py`) — `_make_field_widget()` never calls `set_placeholder_text()`. Same bug as the fixed one in `add_remote_dialog.py`.
 
-- [ ] **Unused variable `rtype`** (`gazan/ui/edit_remote_dialog.py`) — `rtype = self._remote["type"]` in `_on_save` is assigned but never read.
+- [x] **Unused variable `rtype`** (`gazan/ui/edit_remote_dialog.py`) — `rtype = self._remote["type"]` in `_on_save` is assigned but never read.
 
 - [x] **No guard in `GLib.idle_add` OAuth callback** (`gazan/ui/add_remote_dialog.py`) — fixed: `_closed` flag is set in `_on_dialog_closed` and checked in both `_on_oauth_ready` and `_on_save_done`.
 
