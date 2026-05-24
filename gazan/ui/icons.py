@@ -6,7 +6,7 @@ import gi
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Gtk", "4.0")
 
-from gi.repository import Gdk, GdkPixbuf, Gtk  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
 
 _LOGOS_DIR = Path(str(files("gazan").joinpath("assets/provider-logos")))
 
@@ -25,7 +25,7 @@ def _load_image(icon_file: str, size: int) -> Gtk.Widget | None:
         img = Gtk.Image.new_from_paintable(texture)
         img.set_pixel_size(size)
         return img
-    except Exception:
+    except (GLib.Error, OSError, ValueError):
         return None
 
 

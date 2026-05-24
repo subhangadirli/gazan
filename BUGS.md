@@ -22,6 +22,6 @@
 
 - [x] **`_mount_procs` typed as `dict[str, object]`** (`gazan/ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
 
-- [ ] **Bare `except Exception` in `_load_image`** (`gazan/ui/icons.py`) — catches too broadly; use specific exception types like `GLib.Error`, `OSError`, `ValueError`.
+- [x] **Bare `except Exception` in `_load_image`** (`gazan/ui/icons.py`) — catches too broadly; use specific exception types like `GLib.Error`, `OSError`, `ValueError`.
 
 - [ ] **`APP_ID` / `APP_VERSION` not centralized** (`gazan/ui/window.py`, `gazan/application.py`) — `APP_ID` is duplicated in both files; `APP_VERSION` exists only in `window.py`. Both should be defined once in `application.py` and imported where needed.
