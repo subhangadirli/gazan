@@ -14,7 +14,7 @@
 
 - [x] **`time.sleep(1.5)` in mount path** (`gazan/backend/rclone.py`) — fixed sleep to wait for mount success is fragile; fails on slow machines, wastes time on fast ones. Should poll the mountpoint instead.
 
-- [ ] **Assertions used for control flow** (`gazan/ui/add_remote_dialog.py`) — `assert` statements guard OAuth and save logic; disabled by `python -O`. Replace with explicit `if`/`raise`.
+- [x] **Assertions used for control flow** (`gazan/ui/add_remote_dialog.py`) — `assert` statements guard OAuth and save logic; disabled by `python -O`. Replace with explicit `if`/`raise`.
 
 - [x] **No guard in `GLib.idle_add` OAuth callback** (`gazan/ui/add_remote_dialog.py`) — fixed: `_closed` flag is set in `_on_dialog_closed` and checked in both `_on_oauth_ready` and `_on_save_done`.
 
