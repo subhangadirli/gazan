@@ -155,7 +155,8 @@ class AddRemoteDialog(Adw.Dialog):
         return Adw.NavigationPage(child=toolbar, title=provider.display_name)
 
     def _start_oauth_setup(self, provider: Provider) -> None:
-        assert provider.auth_kind == "oauth"
+        if provider.auth_kind != "oauth":
+            raise ValueError(f"_start_oauth_setup called with non-OAuth provider: {provider.rclone_type}")
         self._oauth_token = None
         if self._oauth_proc is not None:
             rclone.kill_oauth_proc(self._oauth_proc)
@@ -318,7 +319,8 @@ class AddRemoteDialog(Adw.Dialog):
         raise ValueError(f"unknown field kind: {f.kind}")
 
     def _read_field_values(self) -> tuple[dict[str, str] | None, str | None]:
-        assert self._selected_provider is not None
+        if self._selected_provider is None:
+            raise RuntimeError("_read_field_values called before a provider was selected")
         values: dict[str, str] = {}
         for f in self._selected_provider.fields:
             widget = self._field_widgets[f.key]
@@ -344,7 +346,8 @@ class AddRemoteDialog(Adw.Dialog):
             return
         self._field_values = values  # type: ignore[assignment]
         provider = self._selected_provider
-        assert provider is not None
+        if provider is None:
+            return
         if provider.show_intro:
             self._nav.push(self._build_oauth_page(provider))
             self._start_oauth_setup(provider)
@@ -365,7 +368,8 @@ class AddRemoteDialog(Adw.Dialog):
             description="Choose a short name to identify this storage",
         )
         name_row = Adw.EntryRow(title="Name")
-        assert self._selected_provider is not None
+        if self._selected_provider is None:
+            raise RuntimeError("_build_name_page called before a provider was selected")
         name_row.set_text(self._suggest_name(self._selected_provider))
         group.add(name_row)
 
@@ -427,7 +431,11 @@ class AddRemoteDialog(Adw.Dialog):
 
         provider = self._selected_provider
         params = dict(self._field_values)
-        assert provider is not None
+        if provider is None:
+            button.set_sensitive(True)
+            button.set_child(None)
+            button.set_label("Add")
+            return
 
         if provider.auth_kind == "oauth":
             if not self._oauth_token:
