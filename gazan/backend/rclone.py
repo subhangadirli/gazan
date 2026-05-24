@@ -263,23 +263,107 @@ def kill_oauth_proc(proc: subprocess.Popen) -> None:
 
 
 def _free_oauth_port(port: int = 53682) -> None:
-    """Kill any process listening on the rclone OAuth callback port."""
-    # ss works outside Flatpak; inside the sandbox it runs but omits pid info,
-    # so we always also try the /proc/net/tcp path which works everywhere on Linux.
-    try:
-        result = subprocess.run(
-            ["ss", "-tlnpH", f"sport = :{port}"],
-            capture_output=True, text=True,
-        )
-        for m in re.finditer(r"pid=(\d+)", result.stdout):
+    """Kill any process listening on the rclone OAuth callback port.
+
+    Tries several methods to find the PID(s) holding the TCP port:
+    1. `ss -tnlp` (preferred)
+    2. `lsof -nP -iTCP:PORT -sTCP:LISTEN`
+    3. `netstat -tnlp`
+    4. /proc/net/tcp(/tcp6) -> socket inode -> /proc/*/fd lookup
+
+    Each method is attempted in order and PIDs found are killed with SIGKILL.
+    This makes behavior more consistent across distributions and sandboxed
+    environments while remaining defensive about missing commands or perms.
+    """
+    def _kill_pids(pids: set[int]) -> None:
+        for pid in pids:
             try:
-                os.kill(int(m.group(1)), signal.SIGKILL)
+                os.kill(pid, signal.SIGKILL)
             except OSError:
                 pass
-    except FileNotFoundError:
-        pass
 
-    _free_port_via_proc(port)
+    def _pids_from_ss(p: int) -> set[int]:
+        try:
+            result = subprocess.run(["ss", "-tnlp", f"sport = :{p}"], capture_output=True, text=True)
+            out = result.stdout
+            return {int(m.group(1)) for m in re.finditer(r"pid=(\d+)", out)}
+        except FileNotFoundError:
+            return set()
+
+    def _pids_from_lsof(p: int) -> set[int]:
+        try:
+            result = subprocess.run(["lsof", "-nP", f"-iTCP:{p}", "-sTCP:LISTEN"], capture_output=True, text=True)
+            pids = set()
+            for line in result.stdout.splitlines()[1:]:
+                cols = line.split()
+                if len(cols) >= 2 and cols[1].isdigit():
+                    pids.add(int(cols[1]))
+            return pids
+        except FileNotFoundError:
+            return set()
+
+    def _pids_from_netstat(p: int) -> set[int]:
+        try:
+            result = subprocess.run(["netstat", "-tnlp"], capture_output=True, text=True)
+            pids = set()
+            for line in result.stdout.splitlines():
+                if f":{p} " in line or f":{p}\n" in line:
+                    m2 = re.search(r"(\d+)/(?:\S+)", line)
+                    if m2:
+                        try:
+                            pids.add(int(m2.group(1)))
+                        except ValueError:
+                            pass
+            return pids
+        except FileNotFoundError:
+            return set()
+
+    def _pids_from_proc_inode(p: int) -> set[int]:
+        import glob
+        port_hex = f"{p:04X}"
+        inodes = set()
+        for tcp_file in ("/proc/net/tcp", "/proc/net/tcp6"):
+            try:
+                with open(tcp_file, encoding="utf-8") as f:
+                    for line in f:
+                        parts = line.split()
+                        if len(parts) >= 10 and parts[3] == "0A":
+                            # parts[1] is local_address in form IP:PORTHEX
+                            local_port = parts[1].split(":")[1]
+                            if local_port.upper() == port_hex:
+                                inode = parts[9]
+                                inodes.add(inode)
+            except OSError:
+                pass
+
+        pids = set()
+        if not inodes:
+            return pids
+        for pid_fd in glob.glob("/proc/[0-9]*/fd/*"):
+            try:
+                target = os.readlink(pid_fd)
+            except OSError:
+                continue
+            # look for socket:[<inode>]
+            m = re.match(r"socket:\[(\d+)\]", target)
+            if m and m.group(1) in inodes:
+                try:
+                    pid = int(pid_fd.split("/")[2])
+                    pids.add(pid)
+                except (IndexError, ValueError):
+                    pass
+        return pids
+
+    pids = set()
+    pids |= _pids_from_ss(port)
+    if not pids:
+        pids |= _pids_from_lsof(port)
+    if not pids:
+        pids |= _pids_from_netstat(port)
+    if not pids:
+        pids |= _pids_from_proc_inode(port)
+
+    _kill_pids(pids)
 
 
 def _is_port_free(port: int) -> bool:
