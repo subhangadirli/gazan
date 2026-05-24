@@ -304,9 +304,14 @@ class AddRemoteDialog(Adw.Dialog):
     def _make_field_widget(self, f: ProviderField) -> Gtk.Widget:
         if f.kind == "text":
             row = Adw.EntryRow(title=f.label)
+            if f.placeholder:
+                row.set_placeholder_text(f.placeholder)
             return row
         if f.kind == "password":
-            return Adw.PasswordEntryRow(title=f.label)
+            row = Adw.PasswordEntryRow(title=f.label)
+            if f.placeholder:
+                row.set_placeholder_text(f.placeholder)
+            return row
         if f.kind == "choice":
             store = Gtk.StringList.new([label for _, label in f.choices])
             return Adw.ComboRow(title=f.label, model=store)

@@ -6,7 +6,7 @@
 
 - [x] **ComboRow invalid selection not handled** (`gazan/ui/add_remote_dialog.py`) — `ComboRow.get_selected()` returns `GTK_INVALID_LIST_POSITION` when nothing is selected; using that value as a list index crashes or silently picks the wrong choice. Affects S3 region, SharePoint vendor, and all choice fields.
 
-- [ ] **Placeholder text never displayed** (`gazan/ui/add_remote_dialog.py`) — providers define helpful placeholders (e.g. `"you@proton.me"`, `"example.com"`) but `_make_field_widget()` never calls `set_placeholder_text()`, so users see empty fields with no hints.
+- [x] **Placeholder text never displayed** (`gazan/ui/add_remote_dialog.py`) — providers define helpful placeholders (e.g. `"you@proton.me"`, `"example.com"`) but `_make_field_widget()` never calls `set_placeholder_text()`, so users see empty fields with no hints.
 
 ## Medium
 
