@@ -12,7 +12,7 @@
 
 - [x] **No process cleanup on app exit** (`gazan/application.py`) — mount and sync rclone processes are not terminated when the window closes; they linger after the UI exits.
 
-- [ ] **`time.sleep(1.5)` in mount path** (`gazan/backend/rclone.py`) — fixed sleep to wait for mount success is fragile; fails on slow machines, wastes time on fast ones. Should poll the mountpoint instead.
+- [x] **`time.sleep(1.5)` in mount path** (`gazan/backend/rclone.py`) — fixed sleep to wait for mount success is fragile; fails on slow machines, wastes time on fast ones. Should poll the mountpoint instead.
 
 - [ ] **Assertions used for control flow** (`gazan/ui/add_remote_dialog.py`) — `assert` statements guard OAuth and save logic; disabled by `python -O`. Replace with explicit `if`/`raise`.
 

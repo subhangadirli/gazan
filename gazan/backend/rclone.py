@@ -4,6 +4,7 @@ import re
 import signal
 import subprocess
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -207,12 +208,20 @@ def mount_remote(remote_name: str, mount_dir: str) -> subprocess.Popen:
         "--vfs-cache-mode", "full", "--log-level", "ERROR",
     ]
     proc = subprocess.Popen(cmd, stderr=subprocess.PIPE, text=True)
-    import time
-    time.sleep(1.5)
-    if proc.poll() is not None:
-        stderr = proc.stderr.read() if proc.stderr else ""
-        raise RcloneError(stderr.strip() or f"rclone mount exited with code {proc.returncode}")
-    return proc
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            stderr = proc.stderr.read() if proc.stderr else ""
+            raise RcloneError(stderr.strip() or f"rclone mount exited with code {proc.returncode}")
+        if mount_path.is_mount():
+            return proc
+        time.sleep(0.1)
+    proc.terminate()
+    try:
+        proc.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+    raise RcloneError(f"Timed out waiting for mount point: {mount_path}")
 
 
 def unmount_remote(mount_dir: str, proc: subprocess.Popen | None = None) -> None:
@@ -293,7 +302,6 @@ def _free_port_via_proc(port: int) -> None:
     is started by Gazan itself).
     """
     import glob
-    import time
     port_hex = f"{port:04X}"
 
     port_in_use = False
@@ -347,7 +355,6 @@ def authorize_remote(
     _free_oauth_port()
 
     # Wait up to 5 s for the port to be free, retrying the kill each attempt.
-    import time
     for _ in range(10):
         if _is_port_free(53682):
             break
