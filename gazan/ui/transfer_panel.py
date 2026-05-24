@@ -54,6 +54,9 @@ class TransferPanel(Gtk.Revealer):
         outer.append(inner)
         self.set_child(outer)
 
+    def is_active(self) -> bool:
+        return self._proc is not None
+
     def start(self, remote_name: str, direction: str, proc: subprocess.Popen) -> None:
         self._proc = proc
         self._cancelled = False

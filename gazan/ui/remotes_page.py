@@ -554,6 +554,9 @@ class RemotesPage(Gtk.Box):
         if not local_dir:
             self._on_status_message("Local folder is required")
             return
+        if self._transfer_panel.is_active():
+            self._on_status_message("A sync is already in progress")
+            return
         dialog.close()
 
         local_path = Path(local_dir).expanduser()
