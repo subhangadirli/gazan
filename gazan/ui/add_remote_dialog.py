@@ -319,7 +319,12 @@ class AddRemoteDialog(Adw.Dialog):
             widget = self._field_widgets[f.key]
             if f.kind == "choice":
                 idx = widget.get_selected()
-                values[f.key] = f.choices[idx][0]
+                if idx == Gtk.INVALID_LIST_POSITION:
+                    if f.required:
+                        return None, f"{f.label} is required"
+                    values[f.key] = ""
+                else:
+                    values[f.key] = f.choices[idx][0]
             else:
                 text = widget.get_text().strip()
                 if f.required and not text:
