@@ -104,14 +104,8 @@ class RemotesPage(Gtk.Box):
         return page
 
     def _build_error_page(self) -> Adw.StatusPage:
-        return Adw.StatusPage(
-            icon_name="dialog-error-symbolic",
-            title="rclone not found",
-            description=(
-                "Gazan needs the rclone command-line tool. "
-                "Install it from your distribution's package manager."
-            ),
-        )
+        self._error_page = Adw.StatusPage(icon_name="dialog-error-symbolic")
+        return self._error_page
 
     def _load_remotes(self) -> None:
         def worker() -> None:
@@ -123,7 +117,7 @@ class RemotesPage(Gtk.Box):
                     if vendor:
                         r["vendor"] = vendor
                 error: BaseException | None = None
-            except rclone.RcloneNotFoundError as e:
+            except (rclone.RcloneNotFoundError, rclone.RcloneError) as e:
                 remotes = []
                 error = e
             GLib.idle_add(self._on_remotes_loaded, remotes, error)
@@ -136,6 +130,15 @@ class RemotesPage(Gtk.Box):
         error: BaseException | None,
     ) -> bool:
         if error is not None:
+            if isinstance(error, rclone.RcloneNotFoundError):
+                self._error_page.set_title("rclone not found")
+                self._error_page.set_description(
+                    "Gazan needs the rclone command-line tool. "
+                    "Install it from your distribution's package manager."
+                )
+            else:
+                self._error_page.set_title("Failed to load remotes")
+                self._error_page.set_description(str(error))
             self._stack.set_visible_child_name("error")
             return False
 

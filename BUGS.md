@@ -30,7 +30,7 @@
 
 - [x] **Concurrent sync leaks first process** (`gazan/ui/remotes_page.py`, `gazan/ui/transfer_panel.py`) — `_run_sync` calls `TransferPanel.start()` which overwrites `_proc` without terminating the previous one. The first rclone sync process runs uncancellable and untracked; when it finishes its `on_done` fires `finish()`, hiding the panel while the second sync is still running. Fix: terminate any existing proc in `TransferPanel.start()`, or disable the Run button while a sync is active.
 
-- [ ] **`list_remotes()` swallows rclone errors** (`gazan/backend/rclone.py`) — if rclone is found but exits non-zero (e.g. corrupt config, permission error), `list_remotes()` returns `[]` and `get_all_remote_configs()` returns `{}` silently. `_load_remotes` only catches `RcloneNotFoundError`, so the UI shows the "No cloud storage" empty page instead of the error page. Fix: raise `RcloneError` on non-zero return in both functions and catch it alongside `RcloneNotFoundError` in `_load_remotes`.
+- [x] **`list_remotes()` swallows rclone errors** (`gazan/backend/rclone.py`) — if rclone is found but exits non-zero (e.g. corrupt config, permission error), `list_remotes()` returns `[]` and `get_all_remote_configs()` returns `{}` silently. `_load_remotes` only catches `RcloneNotFoundError`, so the UI shows the "No cloud storage" empty page instead of the error page. Fix: raise `RcloneError` on non-zero return in both functions and catch it alongside `RcloneNotFoundError` in `_load_remotes`.
 
 ## Minor
 

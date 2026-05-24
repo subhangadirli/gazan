@@ -139,7 +139,7 @@ def _run(args: list[str]) -> subprocess.CompletedProcess:
 def list_remotes() -> list[dict]:
     result = _run([RCLONE_BIN, "listremotes", "--long"])
     if result.returncode != 0:
-        return []
+        raise RcloneError(result.stderr.strip() or "rclone returned a non-zero exit code")
 
     remotes: list[dict] = []
     for line in result.stdout.strip().splitlines():
@@ -424,7 +424,7 @@ def get_all_remote_configs() -> dict[str, dict[str, str]]:
     import json
     result = _run([RCLONE_BIN, "config", "dump"])
     if result.returncode != 0:
-        return {}
+        raise RcloneError(result.stderr.strip() or "rclone returned a non-zero exit code")
     try:
         return json.loads(result.stdout)
     except json.JSONDecodeError:
