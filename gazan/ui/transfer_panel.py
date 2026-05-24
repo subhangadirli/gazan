@@ -99,6 +99,11 @@ class TransferPanel(Gtk.Revealer):
         self.set_reveal_child(False)
         return False
 
+    def terminate(self) -> None:
+        if self._proc is not None:
+            self._proc.terminate()
+            self._proc = None
+
     def _on_cancel(self, _btn: Gtk.Button) -> None:
         self._cancelled = True
         if self._proc is not None:

@@ -51,6 +51,8 @@ class GazanWindow(Adw.ApplicationWindow):
         )
         toolbar_view.set_content(self._remotes_page)
 
+        self.connect("close-request", self._on_close_request)
+
     def _setup_actions(self) -> None:
         about_action = Gio.SimpleAction.new("about", None)
         about_action.connect("activate", self._show_about)
@@ -85,6 +87,10 @@ class GazanWindow(Adw.ApplicationWindow):
     def _on_remote_added(self, name: str) -> None:
         self._toast_overlay.add_toast(Adw.Toast(title=f"Added {name}"))
         self._remotes_page.refresh()
+
+    def _on_close_request(self, _window: "GazanWindow") -> bool:
+        self._remotes_page.cleanup()
+        return False
 
     def _show_status(self, message: str) -> None:
         self._toast_overlay.add_toast(Adw.Toast(title=message))

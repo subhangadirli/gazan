@@ -1,3 +1,4 @@
+import subprocess
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -50,7 +51,7 @@ class RemotesPage(Gtk.Box):
         self._remotes: list[dict] = []
         self._rows: list[Adw.ActionRow] = []
         self._mount_dirs: dict[str, str] = {}
-        self._mount_procs: dict[str, object] = {}
+        self._mount_procs: dict[str, subprocess.Popen] = {}
         # per-row widget refs for live state updates
         self._row_widgets: dict[str, dict] = {}
 
@@ -648,3 +649,14 @@ class RemotesPage(Gtk.Box):
         self._on_status_message(f"Deleted {name}")
         self.refresh()
         return False
+
+    # ── cleanup ───────────────────────────────────────────────────────────────
+
+    def cleanup(self) -> None:
+        self._transfer_panel.terminate()
+        for proc in self._mount_procs.values():
+            try:
+                proc.terminate()
+            except OSError:
+                pass
+        self._mount_procs.clear()

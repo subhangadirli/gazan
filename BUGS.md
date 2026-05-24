@@ -10,7 +10,7 @@
 
 ## Medium
 
-- [ ] **No process cleanup on app exit** (`gazan/application.py`) — mount and sync rclone processes are not terminated when the window closes; they linger after the UI exits.
+- [x] **No process cleanup on app exit** (`gazan/application.py`) — mount and sync rclone processes are not terminated when the window closes; they linger after the UI exits.
 
 - [ ] **`time.sleep(1.5)` in mount path** (`gazan/backend/rclone.py`) — fixed sleep to wait for mount success is fragile; fails on slow machines, wastes time on fast ones. Should poll the mountpoint instead.
 
@@ -20,7 +20,7 @@
 
 ## Minor
 
-- [ ] **`_mount_procs` typed as `dict[str, object]`** (`gazan/ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
+- [x] **`_mount_procs` typed as `dict[str, object]`** (`gazan/ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
 
 - [ ] **Bare `except Exception` in `_load_image`** (`gazan/ui/icons.py`) — catches too broadly; use specific exception types like `GLib.Error`, `OSError`, `ValueError`.
 
