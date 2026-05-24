@@ -30,9 +30,9 @@
 
 ## Minor
 
-- [ ] **`__version__` stale** (`gazan/__init__.py`) — reports `"0.2.0"` while the project is at `0.3.0`.
+- [x] **`__version__` stale** (`gazan/__init__.py`) — reports `"0.2.0"` while the project is at `0.3.0`.
 
-- [ ] **`_on_mount_done` parameter typed as `object`** (`gazan/ui/remotes_page.py`) — `proc: object` should be `proc: subprocess.Popen | None`.
+- [x] **`_on_mount_done` parameter typed as `object`** (`gazan/ui/remotes_page.py`) — `proc: object` should be `proc: subprocess.Popen | None`.
 
 - [x] **`_mount_procs` typed as `dict[str, object]`** (`gazan/ui/remotes_page.py`) — should be `dict[str, subprocess.Popen]`.
 

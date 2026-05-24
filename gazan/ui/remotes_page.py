@@ -412,7 +412,7 @@ class RemotesPage(Gtk.Box):
         threading.Thread(target=worker, daemon=True).start()
 
     def _on_mount_done(
-        self, remote_name: str, mount_dir: str, proc: object, error: str | None
+        self, remote_name: str, mount_dir: str, proc: subprocess.Popen | None, error: str | None
     ) -> bool:
         if error is not None:
             self._on_status_message(f"Mount failed: {error}")
