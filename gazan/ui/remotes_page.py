@@ -51,6 +51,7 @@ class RemotesPage(Gtk.Box):
         self._mount_dirs: dict[str, str] = {}
         self._mount_procs: dict[str, subprocess.Popen] = {}
         self._saved_mount_paths: dict[str, str] = gazan_config.load_mount_paths()
+        self._usage_refresh_source: int | None = None
         # per-row widget refs for live state updates
         self._row_widgets: dict[str, dict] = {}
 
@@ -163,6 +164,7 @@ class RemotesPage(Gtk.Box):
         self._stack.set_visible_child_name("list")
         for remote in remotes:
             self._fetch_usage(remote["name"])
+        self._schedule_usage_refresh()
         return False
 
     def _clear_rows(self) -> None:
@@ -261,6 +263,18 @@ class RemotesPage(Gtk.Box):
         row.add_suffix(mount_button)
         row.add_suffix(open_button)
         row.add_suffix(more_button)
+
+    def _schedule_usage_refresh(self) -> None:
+        if self._usage_refresh_source is not None:
+            GLib.source_remove(self._usage_refresh_source)
+        self._usage_refresh_source = GLib.timeout_add_seconds(
+            300, self._refresh_usage
+        )
+
+    def _refresh_usage(self) -> bool:
+        for remote in self._remotes:
+            self._fetch_usage(remote["name"])
+        return True  # keep repeating
 
     def _fetch_usage(self, name: str) -> None:
         def worker() -> None:
@@ -612,6 +626,7 @@ class RemotesPage(Gtk.Box):
     def _on_sync_done(self, remote_name: str, error: str | None) -> bool:
         self._transfer_panel.finish(error)
         if error is None:
+            self._fetch_usage(remote_name)
             self._on_status_message(f"Sync complete: {remote_name}")
             self._send_notification(
                 "Sync complete", f'"{remote_name}" synced successfully'
@@ -743,6 +758,9 @@ class RemotesPage(Gtk.Box):
     # ── cleanup ───────────────────────────────────────────────────────────────
 
     def cleanup(self) -> None:
+        if self._usage_refresh_source is not None:
+            GLib.source_remove(self._usage_refresh_source)
+            self._usage_refresh_source = None
         self._transfer_panel.terminate()
         for proc in self._mount_procs.values():
             try:
