@@ -10,3 +10,4 @@ Keywords=cloud;rclone;files;gdrive;onedrive;dropbox;
 StartupNotify=true
 StartupWMClass=gazan
 X-GNOME-UsesNotifications=true
+X-Purism-FormFactor=Workstation;Mobile;

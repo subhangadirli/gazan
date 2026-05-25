@@ -16,6 +16,7 @@ class GazanWindow(Adw.ApplicationWindow):
 
         self.set_title("Gazan")
         self.set_default_size(900, 600)
+        self.set_size_request(360, 294)
 
         self._setup_actions()
 
@@ -48,6 +49,13 @@ class GazanWindow(Adw.ApplicationWindow):
             on_status_message=self._show_status,
         )
         toolbar_view.set_content(self._remotes_page)
+
+        breakpoint_ = Adw.Breakpoint.new(
+            Adw.BreakpointCondition.parse("max-width: 550sp")
+        )
+        breakpoint_.connect("apply", lambda _bp: self._remotes_page.set_narrow(True))
+        breakpoint_.connect("unapply", lambda _bp: self._remotes_page.set_narrow(False))
+        self.add_breakpoint(breakpoint_)
 
         self.connect("close-request", self._on_close_request)
 
