@@ -439,6 +439,7 @@ class RemotesPage(Gtk.Box):
         gazan_config.save_mount_paths(self._saved_mount_paths)
         self._update_row_state(remote_name, is_mounted=True)
         self._on_status_message(f"Mounted {remote_name} at {mount_dir}")
+        self._send_notification("Mounted", f'"{remote_name}" mounted at {mount_dir}')
         return False
 
     # ── unmount ──────────────────────────────────────────────────────────────

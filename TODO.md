@@ -60,7 +60,7 @@
 
 - [ ] **Usage info goes stale** (`gazan/ui/remotes_page.py`) — `_fetch_usage` is called once when remotes load and never again. Storage usage shown in row subtitles becomes outdated if the app is left open. Add a periodic refresh or a manual refresh button.
 
-- [ ] **No system notification on successful mount** (`gazan/ui/remotes_page.py`) — mount failure sends a `Gio.Notification`, but mount success only shows a toast. If the window is in the background the user gets no feedback. Send a notification on success too.
+- [x] **No system notification on successful mount** (`gazan/ui/remotes_page.py`) — mount failure sends a `Gio.Notification`, but mount success only shows a toast. If the window is in the background the user gets no feedback. Send a notification on success too.
 
 - [x] **No rename remote** (`gazan/ui/remotes_page.py`, `gazan/backend/rclone.py`) — rclone supports `rclone config rename` but Gazan has no UI for it. The edit dialog only edits credentials, not the remote's name.
 
