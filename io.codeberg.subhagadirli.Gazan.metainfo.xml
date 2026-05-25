@@ -38,8 +38,8 @@
 
   <screenshots>
     <screenshot type="default">
-      <caption>Manage your connected cloud accounts</caption>
-      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-5.png</image>
+      <caption>Empty state when no cloud storage is added</caption>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-1.png</image>
     </screenshot>
     <screenshot>
       <caption>Choose from many cloud storage providers</caption>
@@ -54,8 +54,8 @@
       <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-4.png</image>
     </screenshot>
     <screenshot>
-      <caption>Empty state when no remotes are added</caption>
-      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-1.png</image>
+      <caption>Manage your connected cloud accounts</caption>
+      <image>https://codeberg.org/subhangadirli/gazan/raw/branch/master/docs/preview-5.png</image>
     </screenshot>
   </screenshots>
 
