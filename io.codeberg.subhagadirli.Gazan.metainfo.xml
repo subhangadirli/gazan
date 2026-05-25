@@ -31,7 +31,9 @@
     <internet>always</internet>
   </recommends>
   <supports>
-    <display_length compare="ge">360</display_length>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
   </supports>
 
   <screenshots>
