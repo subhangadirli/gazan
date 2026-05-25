@@ -15,6 +15,7 @@ from gazan.ui.edit_remote_dialog import EditRemoteDialog  # noqa: E402
 from gazan.ui.transfer_panel import TransferPanel  # noqa: E402
 from gazan.backend import rclone  # noqa: E402
 from gazan.backend import config as gazan_config  # noqa: E402
+from gazan.backend import systemd as gazan_systemd  # noqa: E402
 from gazan.backend.providers import find_provider  # noqa: E402
 
 
@@ -52,6 +53,10 @@ class RemotesPage(Gtk.Box):
         self._mount_procs: dict[str, subprocess.Popen] = {}
         self._saved_mount_paths: dict[str, str] = gazan_config.load_mount_paths()
         self._usage_refresh_source: int | None = None
+        self._systemd_available: bool = (
+            not rclone.is_flatpak() and gazan_systemd.is_available()
+        )
+        self._systemd_mounts: set[str] = set()
         # per-row widget refs for live state updates
         self._row_widgets: dict[str, dict] = {}
 
@@ -73,6 +78,10 @@ class RemotesPage(Gtk.Box):
         self.append(self._transfer_panel)
 
         self._mount_dirs = rclone.list_active_mounts()
+        if self._systemd_available:
+            self._systemd_mounts = {
+                name for name in self._mount_dirs if gazan_systemd.has_unit(name)
+            }
         self._stack.set_visible_child_name("loading")
         self._load_remotes()
 
@@ -411,6 +420,14 @@ class RemotesPage(Gtk.Box):
         )
         group.add(mount_dir)
 
+        enable_row: Adw.SwitchRow | None = None
+        if self._systemd_available:
+            enable_row = Adw.SwitchRow(
+                title="Enable at login",
+                subtitle="Automatically mount this remote when you log in",
+            )
+            group.add(enable_row)
+
         clamp = Adw.Clamp(maximum_size=560, margin_top=12, margin_bottom=12)
         clamp.set_child(group)
         toolbar.set_content(clamp)
@@ -418,37 +435,65 @@ class RemotesPage(Gtk.Box):
 
         mount_button.connect(
             "clicked",
-            lambda _b: self._run_mount(remote["name"], mount_dir.get_text().strip(), dialog),
+            lambda _b: self._run_mount(
+                remote["name"],
+                mount_dir.get_text().strip(),
+                enable_row.get_active() if enable_row else False,
+                dialog,
+            ),
         )
         dialog.present(self.get_root())
 
-    def _run_mount(self, remote_name: str, mount_dir: str, dialog: Adw.Dialog) -> None:
+    def _run_mount(
+        self, remote_name: str, mount_dir: str, enable_at_login: bool, dialog: Adw.Dialog
+    ) -> None:
         if not mount_dir:
             self._on_status_message("Mount folder is required")
             return
         dialog.close()
         self._on_status_message(f"Mounting {remote_name}…")
 
-        def worker() -> None:
-            try:
-                proc = rclone.mount_remote(remote_name, mount_dir)
-                error: str | None = None
-            except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
-                proc = None
-                error = str(e)
-            GLib.idle_add(self._on_mount_done, remote_name, mount_dir, proc, error)
+        if self._systemd_available:
+            def worker() -> None:
+                try:
+                    gazan_systemd.write_unit(remote_name, mount_dir, rclone.RCLONE_BIN)
+                    gazan_systemd.daemon_reload()
+                    gazan_systemd.start(remote_name, mount_dir)
+                    if enable_at_login:
+                        gazan_systemd.enable(remote_name)
+                    error: str | None = None
+                except Exception as e:
+                    error = str(e)
+                GLib.idle_add(self._on_mount_done, remote_name, mount_dir, None, error, True)
+        else:
+            def worker() -> None:
+                try:
+                    proc = rclone.mount_remote(remote_name, mount_dir)
+                    error: str | None = None
+                except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+                    proc = None
+                    error = str(e)
+                GLib.idle_add(self._on_mount_done, remote_name, mount_dir, proc, error, False)
 
         threading.Thread(target=worker, daemon=True).start()
 
     def _on_mount_done(
-        self, remote_name: str, mount_dir: str, proc: subprocess.Popen | None, error: str | None
+        self,
+        remote_name: str,
+        mount_dir: str,
+        proc: subprocess.Popen | None,
+        error: str | None,
+        is_systemd: bool = False,
     ) -> bool:
         if error is not None:
             self._on_status_message(f"Mount failed: {error}")
             self._send_notification("Mount failed", f'"{remote_name}": {error}', error=True)
             return False
         self._mount_dirs[remote_name] = mount_dir
-        self._mount_procs[remote_name] = proc
+        if is_systemd:
+            self._systemd_mounts.add(remote_name)
+        else:
+            self._mount_procs[remote_name] = proc
         self._saved_mount_paths[remote_name] = mount_dir
         gazan_config.save_mount_paths(self._saved_mount_paths)
         self._update_row_state(remote_name, is_mounted=True)
@@ -503,13 +548,21 @@ class RemotesPage(Gtk.Box):
             return
         dialog.close()
         self._on_status_message("Unmounting…")
+        is_systemd = remote_name in self._systemd_mounts
         proc = self._mount_procs.get(remote_name)
 
         def worker() -> None:
             try:
-                rclone.unmount_remote(mount_dir, proc)
+                if is_systemd:
+                    if gazan_systemd.is_enabled(remote_name):
+                        gazan_systemd.disable(remote_name)
+                    gazan_systemd.stop(remote_name)
+                    gazan_systemd.remove_unit(remote_name)
+                    gazan_systemd.daemon_reload()
+                else:
+                    rclone.unmount_remote(mount_dir, proc)
                 error: str | None = None
-            except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+            except Exception as e:
                 error = str(e)
             GLib.idle_add(self._on_unmount_done, remote_name, mount_dir, error)
 
@@ -521,6 +574,7 @@ class RemotesPage(Gtk.Box):
             return False
         self._mount_dirs.pop(remote_name, None)
         self._mount_procs.pop(remote_name, None)
+        self._systemd_mounts.discard(remote_name)
         self._update_row_state(remote_name, is_mounted=False)
         self._on_status_message(f"Unmounted {mount_dir}")
         return False
@@ -688,18 +742,36 @@ class RemotesPage(Gtk.Box):
             return
         dialog.close()
         self._on_status_message(f"Renaming {old_name}…")
+        had_systemd_unit = old_name in self._systemd_mounts
+        old_mount_dir = self._mount_dirs.get(old_name, "")
 
         def worker() -> None:
             try:
                 rclone.rename_remote(old_name, new_name)
+                if had_systemd_unit:
+                    was_enabled = gazan_systemd.is_enabled(old_name)
+                    gazan_systemd.stop(old_name)
+                    if was_enabled:
+                        gazan_systemd.disable(old_name)
+                    gazan_systemd.remove_unit(old_name)
+                    if old_mount_dir:
+                        gazan_systemd.write_unit(new_name, old_mount_dir, rclone.RCLONE_BIN)
+                        gazan_systemd.daemon_reload()
+                        gazan_systemd.start(new_name, old_mount_dir)
+                        if was_enabled:
+                            gazan_systemd.enable(new_name)
+                    else:
+                        gazan_systemd.daemon_reload()
                 error: str | None = None
-            except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+            except Exception as e:
                 error = str(e)
-            GLib.idle_add(self._on_rename_done, old_name, new_name, error)
+            GLib.idle_add(self._on_rename_done, old_name, new_name, error, had_systemd_unit)
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def _on_rename_done(self, old_name: str, new_name: str, error: str | None) -> bool:
+    def _on_rename_done(
+        self, old_name: str, new_name: str, error: str | None, had_systemd_unit: bool = False
+    ) -> bool:
         if error is not None:
             self._on_status_message(f"Rename failed: {error}")
             return False
@@ -707,6 +779,9 @@ class RemotesPage(Gtk.Box):
             self._mount_dirs[new_name] = self._mount_dirs.pop(old_name)
         if old_name in self._mount_procs:
             self._mount_procs[new_name] = self._mount_procs.pop(old_name)
+        if had_systemd_unit:
+            self._systemd_mounts.discard(old_name)
+            self._systemd_mounts.add(new_name)
         if old_name in self._saved_mount_paths:
             self._saved_mount_paths[new_name] = self._saved_mount_paths.pop(old_name)
             gazan_config.save_mount_paths(self._saved_mount_paths)
@@ -733,15 +808,23 @@ class RemotesPage(Gtk.Box):
     def _on_delete_response(self, _alert: Adw.AlertDialog, response: str, remote: dict) -> None:
         if response != "delete":
             return
-        self._on_status_message(f"Deleting {remote['name']}…")
+        name = remote["name"]
+        self._on_status_message(f"Deleting {name}…")
+        had_unit = name in self._systemd_mounts
 
         def worker() -> None:
             try:
-                rclone.delete_remote(remote["name"])
+                if had_unit:
+                    if gazan_systemd.is_enabled(name):
+                        gazan_systemd.disable(name)
+                    gazan_systemd.stop(name)
+                    gazan_systemd.remove_unit(name)
+                    gazan_systemd.daemon_reload()
+                rclone.delete_remote(name)
                 error: str | None = None
-            except (rclone.RcloneError, rclone.RcloneNotFoundError) as e:
+            except Exception as e:
                 error = str(e)
-            GLib.idle_add(self._on_delete_done, remote["name"], error)
+            GLib.idle_add(self._on_delete_done, name, error)
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -749,6 +832,7 @@ class RemotesPage(Gtk.Box):
         if error is not None:
             self._on_status_message(f"Delete failed: {error}")
             return False
+        self._systemd_mounts.discard(name)
         self._saved_mount_paths.pop(name, None)
         gazan_config.save_mount_paths(self._saved_mount_paths)
         self._on_status_message(f"Deleted {name}")
@@ -762,9 +846,10 @@ class RemotesPage(Gtk.Box):
             GLib.source_remove(self._usage_refresh_source)
             self._usage_refresh_source = None
         self._transfer_panel.terminate()
-        for proc in self._mount_procs.values():
-            try:
-                proc.terminate()
-            except OSError:
-                pass
+        for name, proc in self._mount_procs.items():
+            if name not in self._systemd_mounts:
+                try:
+                    proc.terminate()
+                except OSError:
+                    pass
         self._mount_procs.clear()
