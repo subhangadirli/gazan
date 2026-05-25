@@ -27,9 +27,12 @@
   <url type="bugtracker">https://codeberg.org/subhangadirli/gazan/issues</url>
 
   <recommends>
-    <display_length compare="ge">768</display_length>
+    <display_length compare="ge">360</display_length>
     <internet>always</internet>
   </recommends>
+  <supports>
+    <display_length compare="ge">360</display_length>
+  </supports>
 
   <screenshots>
     <screenshot type="default">
