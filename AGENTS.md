@@ -76,11 +76,7 @@ gazan/
 
 ## Known Bugs (see TODO.md for full list)
 
-All previously known bugs have been fixed. Open items are tracked in `TODO.md`. Current open features:
-
-- **Usage info goes stale** (`ui/remotes_page.py`) — `_fetch_usage` is called once at load; no periodic refresh or manual refresh button.
-- **No system notification on successful mount** (`ui/remotes_page.py`) — mount success shows a toast only; if the window is in the background the user gets no feedback.
-- **Mount directory not persisted** (`ui/remotes_page.py`) — the chosen mount path resets to the default on each open.
+All previously known bugs and previously listed open features have been fixed. See `TODO.md` for the full history.
 
 ---
 
@@ -97,4 +93,5 @@ All previously known bugs have been fixed. Open items are tracked in `TODO.md`. 
 | `gazan/ui/icons.py` | Provider logo loading helpers |
 | `gazan/backend/providers.py` | Provider definitions and `find_provider()` |
 | `gazan/backend/rclone.py` | All rclone subprocess calls |
-| `gazan/backend/config.py` | Local path policy |
+| `gazan/backend/config.py` | Local path policy and mount path persistence (`~/.config/gazan/mount_paths.json`) |
+| `gazan/backend/systemd.py` | systemd user service management for mounts (non-Flatpak only) |
