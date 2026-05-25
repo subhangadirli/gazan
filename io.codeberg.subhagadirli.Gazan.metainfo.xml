@@ -58,6 +58,20 @@
   </screenshots>
 
   <releases>
+    <release version="0.4.0" date="2026-05-25">
+      <description>
+        <p>Changes in this release:</p>
+        <ul>
+          <li>Rename remote</li>
+          <li>Edit credentials for existing remotes</li>
+          <li>Persistent mount directory per remote</li>
+          <li>System notification on successful mount</li>
+          <li>Periodic storage usage refresh</li>
+          <li>systemd user service integration for mounts</li>
+          <li>Adaptive layout for mobile and tablet</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-05-20">
       <description>
         <p>Changes in this release:</p>
