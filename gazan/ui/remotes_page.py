@@ -50,6 +50,7 @@ class RemotesPage(Gtk.Box):
         self._rows: list[Adw.ActionRow] = []
         self._mount_dirs: dict[str, str] = {}
         self._mount_procs: dict[str, subprocess.Popen] = {}
+        self._saved_mount_paths: dict[str, str] = gazan_config.load_mount_paths()
         # per-row widget refs for live state updates
         self._row_widgets: dict[str, dict] = {}
 
@@ -391,7 +392,9 @@ class RemotesPage(Gtk.Box):
             description="Mounted folders can be opened from Nautilus, Thunar, and other file managers.",
         )
         mount_dir = Adw.EntryRow(title="Mount folder")
-        mount_dir.set_text(self._default_dir(remote["name"]))
+        mount_dir.set_text(
+            self._saved_mount_paths.get(remote["name"]) or self._default_dir(remote["name"])
+        )
         group.add(mount_dir)
 
         clamp = Adw.Clamp(maximum_size=560, margin_top=12, margin_bottom=12)
@@ -432,6 +435,8 @@ class RemotesPage(Gtk.Box):
             return False
         self._mount_dirs[remote_name] = mount_dir
         self._mount_procs[remote_name] = proc
+        self._saved_mount_paths[remote_name] = mount_dir
+        gazan_config.save_mount_paths(self._saved_mount_paths)
         self._update_row_state(remote_name, is_mounted=True)
         self._on_status_message(f"Mounted {remote_name} at {mount_dir}")
         return False
@@ -686,6 +691,9 @@ class RemotesPage(Gtk.Box):
             self._mount_dirs[new_name] = self._mount_dirs.pop(old_name)
         if old_name in self._mount_procs:
             self._mount_procs[new_name] = self._mount_procs.pop(old_name)
+        if old_name in self._saved_mount_paths:
+            self._saved_mount_paths[new_name] = self._saved_mount_paths.pop(old_name)
+            gazan_config.save_mount_paths(self._saved_mount_paths)
         self._on_status_message(f"Renamed {old_name} to {new_name}")
         self.refresh()
         return False
@@ -725,6 +733,8 @@ class RemotesPage(Gtk.Box):
         if error is not None:
             self._on_status_message(f"Delete failed: {error}")
             return False
+        self._saved_mount_paths.pop(name, None)
+        gazan_config.save_mount_paths(self._saved_mount_paths)
         self._on_status_message(f"Deleted {name}")
         self.refresh()
         return False
