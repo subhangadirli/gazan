@@ -73,7 +73,7 @@ class GazanWindow(Adw.ApplicationWindow):
             website="https://codeberg.org/subhangadirli/gazan",
             issue_url="https://codeberg.org/subhangadirli/gazan/issues",
             license_type=Gtk.License.GPL_3_0,
-            copyright="© 2024 Subhan Gadirli",
+            copyright="© 2026 Subhan Gadirli",
             comments="Browse, upload, download and manage cloud files",
             developers=["Subhan Gadirli https://codeberg.org/subhangadirli"],
         )
