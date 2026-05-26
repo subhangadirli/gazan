@@ -101,6 +101,9 @@ class RemotesPage(Gtk.Box):
             widgets["mount_btn"].set_visible(not is_mounted and not narrow)
             widgets["unmount_btn"].set_visible(is_mounted and not narrow)
             widgets["open_btn"].set_visible(is_mounted and not narrow)
+            widgets["menu_mount_btn"].set_visible(not is_mounted and narrow)
+            widgets["menu_unmount_btn"].set_visible(is_mounted and narrow)
+            widgets["menu_open_btn"].set_visible(is_mounted and narrow)
 
     def _build_loading_page(self) -> Gtk.Widget:
         spinner = Gtk.Spinner(spinning=True)
@@ -225,8 +228,7 @@ class RemotesPage(Gtk.Box):
         unmount_button.set_visible(is_mounted)
         unmount_button.connect("clicked", lambda _b: self._open_unmount_dialog(remote))
 
-        # ⋮ menu — always contains all actions; mount/open are duplicated
-        # here so they remain accessible in narrow mode when suffix buttons hide.
+        # ⋮ menu — mount/open/unmount only shown in narrow mode; suffix buttons cover wide mode.
         popover = Gtk.Popover()
         popover.set_has_arrow(False)
         menu_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -237,12 +239,12 @@ class RemotesPage(Gtk.Box):
 
         menu_open_btn = Gtk.Button(label="Open folder")
         menu_open_btn.add_css_class("flat")
-        menu_open_btn.set_visible(is_mounted)
+        menu_open_btn.set_visible(False)
         menu_open_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_mounted_folder(name)))
 
         menu_mount_btn = Gtk.Button(label="Mount")
         menu_mount_btn.add_css_class("flat")
-        menu_mount_btn.set_visible(not is_mounted)
+        menu_mount_btn.set_visible(False)
         if rclone.is_flatpak():
             menu_mount_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_flatpak_mount_info(remote)))
         else:
@@ -250,7 +252,7 @@ class RemotesPage(Gtk.Box):
 
         menu_unmount_btn = Gtk.Button(label="Unmount")
         menu_unmount_btn.add_css_class("flat")
-        menu_unmount_btn.set_visible(is_mounted)
+        menu_unmount_btn.set_visible(False)
         menu_unmount_btn.connect("clicked", lambda _b: (popover.popdown(), self._open_unmount_dialog(remote)))
 
         sync_btn = Gtk.Button(label="Sync")
@@ -341,14 +343,12 @@ class RemotesPage(Gtk.Box):
         if widgets is None:
             return
         widgets["badge"].set_visible(is_mounted)
-        # suffix buttons only shown in wide mode
         widgets["mount_btn"].set_visible(not is_mounted and not self._narrow)
         widgets["unmount_btn"].set_visible(is_mounted and not self._narrow)
         widgets["open_btn"].set_visible(is_mounted and not self._narrow)
-        # menu items always reflect mount state
-        widgets["menu_mount_btn"].set_visible(not is_mounted)
-        widgets["menu_unmount_btn"].set_visible(is_mounted)
-        widgets["menu_open_btn"].set_visible(is_mounted)
+        widgets["menu_mount_btn"].set_visible(not is_mounted and self._narrow)
+        widgets["menu_unmount_btn"].set_visible(is_mounted and self._narrow)
+        widgets["menu_open_btn"].set_visible(is_mounted and self._narrow)
 
     # ── open mounted folder ──────────────────────────────────────────────────
 
