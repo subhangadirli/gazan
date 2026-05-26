@@ -60,6 +60,14 @@
   </screenshots>
 
   <releases>
+    <release version="0.5.0" date="2026-05-26">
+      <description>
+        <p>Changes in this release:</p>
+        <ul>
+          <li>Mount, unmount, and open folder actions hidden from kebab menu in wide mode</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-05-25">
       <description>
         <p>Changes in this release:</p>

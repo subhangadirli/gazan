@@ -1,6 +1,6 @@
 # Gazan Agent Instructions
 
-Gazan is a GTK 4 / libadwaita desktop front-end for rclone (v0.3.0). It lets users add, edit, delete, mount, unmount, and sync cloud storage remotes through a native GNOME UI. Target platform: Linux / GNOME with rclone on PATH (or bundled via Flatpak).
+Gazan is a GTK 4 / libadwaita desktop front-end for rclone (v0.5.0). It lets users add, edit, delete, mount, unmount, and sync cloud storage remotes through a native GNOME UI. Target platform: Linux / GNOME with rclone on PATH (or bundled via Flatpak).
 
 ---
 
