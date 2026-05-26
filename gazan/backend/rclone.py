@@ -229,6 +229,30 @@ def mount_remote(remote_name: str, mount_dir: str) -> subprocess.Popen:
     raise RcloneError(f"Timed out waiting for mount point: {mount_path}")
 
 
+def mount_remote_daemon(remote_name: str, mount_dir: str) -> None:
+    """Mount using --daemon so the process outlives Gazan."""
+    mount_path = Path(mount_dir).expanduser()
+    mount_path.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        RCLONE_BIN, "mount", f"{remote_name}:", str(mount_path),
+        "--vfs-cache-mode", "full", "--log-level", "ERROR", "--daemon",
+    ]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError as e:
+        raise RcloneNotFoundError(
+            f"rclone binary not found (looked for '{RCLONE_BIN}')"
+        ) from e
+    if result.returncode != 0:
+        raise RcloneError(result.stderr.strip() or f"rclone mount exited with code {result.returncode}")
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        if mount_path.is_mount():
+            return
+        time.sleep(0.1)
+    raise RcloneError(f"Timed out waiting for mount point: {mount_path}")
+
+
 def unmount_remote(mount_dir: str, proc: subprocess.Popen | None = None) -> None:
     mount_path = str(Path(mount_dir).expanduser())
     if proc is not None and proc.poll() is None:
