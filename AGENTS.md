@@ -10,12 +10,14 @@ Gazan is a GTK 4 / libadwaita desktop front-end for rclone (v0.5.0). It lets use
 gazan/
 ├── application.py          # GazanApplication (Adw.Application), icon-theme setup, entry point
 ├── backend/
-│   ├── config.py           # SYNC_BASE path (~~/Sync) and remote_dir() helper
+│   ├── config.py           # SYNC_BASE path (~/Sync), remote_dir(), and mount path persistence
 │   ├── providers.py        # Provider / ProviderField dataclasses + PROVIDERS list + find_provider()
-│   └── rclone.py           # Thin subprocess wrapper around the rclone CLI
+│   ├── rclone.py           # Thin subprocess wrapper around the rclone CLI
+│   ├── systemd.py          # systemd user service management for persistent mounts (non-Flatpak)
+│   └── autostart.py        # XDG autostart .desktop entry fallback for non-systemd systems
 └── ui/
     ├── window.py           # GazanWindow (Adw.ApplicationWindow), header bar, about dialog
-    ├── remotes_page.py     # RemotesPage — list, usage, mount/unmount/sync/edit/delete actions
+    ├── remotes_page.py     # RemotesPage — list, usage, mount/unmount/sync/edit/rename/delete actions
     ├── add_remote_dialog.py# AddRemoteDialog — provider picker → credentials/OAuth → name flow
     ├── edit_remote_dialog.py# EditRemoteDialog — pre-filled credential form, OAuth remotes unsupported
     ├── transfer_panel.py   # TransferPanel (Gtk.Revealer) — live progress bar for sync jobs
@@ -26,7 +28,9 @@ gazan/
 
 - **`gazan/backend/rclone.py`** — all rclone subprocess calls live here. Never shell out to rclone from UI code. Raises `RcloneError` or `RcloneNotFoundError` on failure.
 - **`gazan/backend/providers.py`** — all provider definitions live here. Do not hardcode provider-specific logic in UI code; extend `PROVIDERS` or `Provider`/`ProviderField` instead.
-- **`gazan/backend/config.py`** — local path policy (sync/mount base dir). Import `remote_dir()` where a default local path is needed.
+- **`gazan/backend/config.py`** — local path policy (sync/mount base dir) and mount path persistence (`~/.config/gazan/mount_paths.json`). Import `remote_dir()` where a default local path is needed.
+- **`gazan/backend/systemd.py`** — write, start, stop, enable, disable, and remove systemd user services for mounts. Only used when `systemd.is_available()` is true and not inside Flatpak.
+- **`gazan/backend/autostart.py`** — write and remove XDG autostart `.desktop` entries. Used as the autostart fallback on non-systemd systems.
 - **`gazan/ui/`** — GTK widgets only. All rclone calls must be made off the main thread (via `threading.Thread`) and results posted back with `GLib.idle_add`.
 
 ---
@@ -50,11 +54,14 @@ gazan/
 - `TransferPanel.update()` is called via `GLib.idle_add` from `RemotesPage._run_sync()`.
 - Cancel sends `SIGTERM` to the rclone process.
 
-### Mount / unmount (`rclone.py` + `remotes_page.py`)
-- `mount_remote()` runs `rclone mount <remote>: <path> --vfs-cache-mode full` then polls `mount_path.is_mount()` in a loop (100 ms interval, 10 s deadline) to detect success or immediate failure.
-- `unmount_remote()` tries `proc.terminate()` if a tracked proc exists, otherwise `fusermount3 -u`.
+### Mount / unmount (`rclone.py` + `systemd.py` + `autostart.py` + `remotes_page.py`)
+- **systemd path** (default on non-Flatpak systems with systemd): `systemd.write_unit()` generates a user service file, then `systemd.start()` polls `mount_path.is_mount()` (100 ms interval, 15 s deadline). Enable at login via `systemd.enable()`. On rename, the old unit is replaced with a new one for the new remote name.
+- **Daemon path** (non-systemd fallback): `mount_remote_daemon()` runs `rclone mount --daemon` and polls the mount point (100 ms interval, 10 s deadline).
+- **Autostart** (daemon path only): `autostart.write_entry()` writes an XDG `.desktop` file to `~/.config/autostart/`.
+- `unmount_remote()` uses `fusermount3 -u` for daemon/systemd mounts; falls back to `proc.terminate()` if a tracked process exists.
 - Inside Flatpak, mounting is not available; the UI shows a dialog with the manual rclone command and a Copy button.
 - Active mounts are detected from `/proc/mounts` (fstype `fuse.rclone`) at startup and after refresh.
+- Mount paths are persisted per remote in `~/.config/gazan/mount_paths.json` so the dialog pre-fills the last used path.
 
 ### Background polling
 - `get_remote_about()` uses `_run_tracked()` so its process is registered in `_bg_procs`.
@@ -68,7 +75,7 @@ gazan/
 - All rclone calls are off the GTK main thread; results return via `GLib.idle_add`. Never call `_run()` or any subprocess function from a widget callback directly.
 - Keep provider metadata in `providers.py`; never hardcode provider strings in UI files.
 - Maintain Python type hints throughout.
-- Flatpak sandbox limitations: no FUSE mounts, no `ss` pid info. `_free_port_via_proc()` handles the port-free path that works inside the sandbox.
+- Flatpak sandbox limitations: no FUSE mounts, no systemd. `_free_port_via_proc()` is the Flatpak-only fallback for freeing port 53682 — it kills all processes named `rclone` (safe inside the sandbox where Gazan owns all rclone processes). On non-Flatpak systems the retry loop calls `_free_oauth_port()` again instead, to avoid killing the user's own rclone mounts.
 - Asset paths are relative to the installed package; use `importlib.resources.files("gazan")` (as in `icons.py`) rather than `__file__`-relative paths for assets.
 - Respect the packaging setup in `pyproject.toml`; keep asset globs in `[tool.setuptools.package-data]` up to date when adding new assets.
 
@@ -95,3 +102,4 @@ All previously known bugs and previously listed open features have been fixed. S
 | `gazan/backend/rclone.py` | All rclone subprocess calls |
 | `gazan/backend/config.py` | Local path policy and mount path persistence (`~/.config/gazan/mount_paths.json`) |
 | `gazan/backend/systemd.py` | systemd user service management for mounts (non-Flatpak only) |
+| `gazan/backend/autostart.py` | XDG autostart entry management (non-systemd fallback) |
