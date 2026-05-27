@@ -537,7 +537,7 @@ class RemotesPage(Gtk.Box):
             self._systemd_mounts.add(remote_name)
         elif is_daemon:
             self._daemon_mounts.add(remote_name)
-        else:
+        elif proc is not None:
             self._mount_procs[remote_name] = proc
         self._saved_mount_paths[remote_name] = mount_dir
         gazan_config.save_mount_paths(self._saved_mount_paths)
@@ -920,8 +920,9 @@ class RemotesPage(Gtk.Box):
         self._transfer_panel.terminate()
         for name, proc in self._mount_procs.items():
             if name not in self._systemd_mounts and name not in self._daemon_mounts:
-                try:
-                    proc.terminate()
-                except OSError:
-                    pass
+                if proc is not None:
+                    try:
+                        proc.terminate()
+                    except OSError:
+                        pass
         self._mount_procs.clear()

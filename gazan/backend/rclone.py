@@ -468,10 +468,17 @@ def authorize_remote(
     _free_oauth_port()
 
     # Wait up to 5 s for the port to be free, retrying the kill each attempt.
+    # Inside Flatpak we can't read other processes' fd symlinks, so we fall back
+    # to killing all rclone processes (safe there because the sandbox isolates us).
+    # On a regular install we retry the precise port-owner kill instead, to avoid
+    # hitting rclone mounts the user started outside Gazan.
     for _ in range(10):
         if _is_port_free(53682):
             break
-        _free_port_via_proc(53682)
+        if is_flatpak():
+            _free_port_via_proc(53682)
+        else:
+            _free_oauth_port()
         time.sleep(0.5)
     else:
         raise RcloneError(
