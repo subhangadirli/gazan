@@ -22,6 +22,11 @@
   <icon type="stock">io.codeberg.subhagadirli.Gazan</icon>
   <launchable type="desktop-id">io.codeberg.subhagadirli.Gazan.desktop</launchable>
 
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+
   <url type="homepage">https://codeberg.org/subhangadirli/gazan</url>
   <url type="vcs-browser">https://codeberg.org/subhangadirli/gazan</url>
   <url type="bugtracker">https://codeberg.org/subhangadirli/gazan/issues</url>
