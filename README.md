@@ -20,13 +20,10 @@ Browse, upload, download and manage cloud files on Linux with a GTK4 interface. 
 ## Features
 
 - **Mount remotes as local folders** — access cloud files directly from your file manager
-- **Autostart at login** — systemd user service (or XDG autostart fallback) keeps mounts alive across reboots
 - **Sync directories** — upload or download with a live progress bar and cancel button
-- **Storage usage** — see used and total space per remote, refreshed automatically
-- **Add, edit, rename and delete remotes** — guided dialogs, no terminal needed for credential-based providers
-- **Persistent mount paths** — remembered per remote so you don't re-enter them each time
-- **Desktop notifications** — get notified when a mount or sync finishes or fails
-- **Adaptive layout** — works on desktop, tablet, and mobile form factors
+- **Storage usage** — see used and total space per remote at a glance
+- **Add, edit and delete remotes** — guided dialogs, no terminal needed for credential-based providers
+- **Desktop notifications** — get notified when a sync finishes or fails
 - **Provider logos** — polished libadwaita UI that fits right in on GNOME
 
 ### Supported providers
@@ -85,7 +82,7 @@ gazan/                         ← repo root
 │   ├── application.py         # GApplication subclass and entry point
 │   ├── ui/
 │   │   ├── window.py          # Main application window
-│   │   ├── remotes_page.py    # Remotes list — mount, sync, edit, rename, delete
+│   │   ├── remotes_page.py    # Remotes list — mount, sync, edit, delete
 │   │   ├── transfer_panel.py  # Live sync progress bar (slides up from bottom)
 │   │   ├── add_remote_dialog.py  # Multi-step dialog for adding a remote
 │   │   ├── edit_remote_dialog.py # Edit existing remote credentials
@@ -93,9 +90,7 @@ gazan/                         ← repo root
 │   ├── backend/
 │   │   ├── rclone.py          # rclone subprocess wrapper
 │   │   ├── providers.py       # Provider definitions and field schemas
-│   │   ├── config.py          # Path helpers and mount path persistence
-│   │   ├── systemd.py         # systemd user service management for mounts
-│   │   └── autostart.py       # XDG autostart fallback for non-systemd systems
+│   │   └── config.py          # Path standard: ~/Sync/<remote-name>
 │   └── assets/
 │       ├── gazan-logos/       # Application icons
 │       └── provider-logos/    # Per-provider icons
