@@ -784,6 +784,13 @@ class RemotesPage(Gtk.Box):
         if not new_name:
             self._on_status_message("Remote name is required")
             return
+        if any(c in new_name for c in ":/ \t"):
+            self._on_status_message("Name can't contain spaces, slashes, or colons")
+            return
+        existing = {r["name"] for r in self._remotes} - {old_name}
+        if new_name in existing:
+            self._on_status_message(f'A connection named “{new_name}” already exists')
+            return
         if new_name == old_name:
             dialog.close()
             return

@@ -34,8 +34,8 @@ def write_unit(remote_name: str, mount_path: str, rclone_bin: str) -> None:
         "\n"
         "[Service]\n"
         "Type=simple\n"
-        f"ExecStartPre=/bin/mkdir -p {expanded}\n"
-        f"ExecStart={rclone_bin} mount {remote_name}: {expanded}"
+        f'ExecStartPre=/bin/mkdir -p "{expanded}"\n'
+        f'ExecStart="{rclone_bin}" mount "{remote_name}": "{expanded}"'
         " --vfs-cache-mode full --log-level ERROR\n"
         "Restart=on-failure\n"
         "RestartSec=5\n"

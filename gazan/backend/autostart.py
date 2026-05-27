@@ -22,7 +22,7 @@ def write_entry(remote_name: str, mount_path: str, rclone_bin: str) -> None:
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name=Mount {remote_name} (Gazan)\n"
-        f"Exec={rclone_bin} mount {remote_name}: {expanded}"
+        f'Exec="{rclone_bin}" mount "{remote_name}": "{expanded}"'
         " --vfs-cache-mode full --daemon\n"
         "Hidden=false\n"
         "NoDisplay=false\n"
