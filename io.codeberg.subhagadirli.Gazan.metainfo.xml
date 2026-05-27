@@ -65,6 +65,17 @@
   </screenshots>
 
   <releases>
+    <release version="0.5.5" date="2026-05-27">
+      <description>
+        <p>Changes in this release:</p>
+        <ul>
+          <li>Fixed rename dialog accepting invalid characters (spaces, colons, slashes) and duplicate names</li>
+          <li>Fixed spaces in mount paths breaking systemd unit and autostart files</li>
+          <li>Fixed OAuth port cleanup killing user's own rclone processes on non-Flatpak systems</li>
+          <li>Fixed potential crash in cleanup when mount process tracking held a null reference</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.5.0" date="2026-05-26">
       <description>
         <p>Changes in this release:</p>
