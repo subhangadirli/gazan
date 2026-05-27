@@ -29,7 +29,7 @@ PROVIDERS: list[Provider] = [
         icon_file="proton-drive.svg",
         auth_kind="credentials",
         fields=[
-            ProviderField("username", "Email", "text", placeholder="you@proton.me"),
+            ProviderField("username", "Email", "text"),
             ProviderField("password", "Password", "password"),
         ],
         supports_edit=False,

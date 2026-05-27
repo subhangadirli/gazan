@@ -306,12 +306,12 @@ class AddRemoteDialog(Adw.Dialog):
         if f.kind == "text":
             row = Adw.EntryRow(title=f.label)
             if f.placeholder:
-                row.set_placeholder_text(f.placeholder)
+                row.get_delegate().set_placeholder_text(f.placeholder)
             return row
         if f.kind == "password":
             row = Adw.PasswordEntryRow(title=f.label)
             if f.placeholder:
-                row.set_placeholder_text(f.placeholder)
+                row.get_delegate().set_placeholder_text(f.placeholder)
             return row
         if f.kind == "choice":
             store = Gtk.StringList.new([label for _, label in f.choices])
