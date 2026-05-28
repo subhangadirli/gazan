@@ -65,6 +65,16 @@
   </screenshots>
 
   <releases>
+    <release version="0.6.0" date="2026-05-28">
+      <description>
+        <p>Changes in this release:</p>
+        <ul>
+          <li>Changed app ID to page.codeberg.subhangadirli.Gazan to comply with Flathub requirements for Codeberg-hosted apps</li>
+          <li>Installed rclone license file alongside app license</li>
+          <li>Removed redundant D-Bus notification permission (handled automatically via portal)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.5.5" date="2026-05-27">
       <description>
         <p>Changes in this release:</p>
