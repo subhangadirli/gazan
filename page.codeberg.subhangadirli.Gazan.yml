@@ -50,4 +50,4 @@ modules:
       - type: git
         url: https://codeberg.org/subhangadirli/gazan
         tag: v0.6.0
-        commit: placeholder
+        commit: bb6525a2e40de22186511b2bc168fca32b87eed9
