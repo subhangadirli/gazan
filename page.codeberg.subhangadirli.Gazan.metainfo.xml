@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.codeberg.subhagadirli.Gazan</id>
+  <id>page.codeberg.subhangadirli.Gazan</id>
   <name>Gazan</name>
   <summary>Browse, upload, download and manage cloud files</summary>
   <description>
@@ -15,12 +15,12 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
 
-  <developer id="io.codeberg.subhagadirli">
+  <developer id="page.codeberg.subhangadirli">
     <name>Subhan Gadirli</name>
   </developer>
 
-  <icon type="stock">io.codeberg.subhagadirli.Gazan</icon>
-  <launchable type="desktop-id">io.codeberg.subhagadirli.Gazan.desktop</launchable>
+  <icon type="stock">page.codeberg.subhangadirli.Gazan</icon>
+  <launchable type="desktop-id">page.codeberg.subhangadirli.Gazan.desktop</launchable>
 
   <categories>
     <category>Network</category>

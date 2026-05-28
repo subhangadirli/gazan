@@ -8,7 +8,7 @@ gi.require_version("Adw", "1")
 
 from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
-APP_ID = "io.codeberg.subhagadirli.Gazan"
+APP_ID = "page.codeberg.subhangadirli.Gazan"
 APP_VERSION = "0.5.5"
 _ASSETS_DIR = Path(__file__).parent / "assets"
 
