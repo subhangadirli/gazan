@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/gazan/assets/gazan-logos/gazan.svg" width="96" />
+  <img src="gazan/assets/gazan-logos/gazan.svg" width="96" />
 </p>
 
 <h1 align="center">Gazan</h1>
@@ -9,12 +9,12 @@ Browse, upload, download and manage cloud files on Linux with a GTK4 interface. 
 ## Preview
 
 <p align="center">
-  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-1.png" width="45%" />
-  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-2.png" width="45%" />
+  <img src="docs/preview-1.png" width="45%" />
+  <img src="docs/preview-2.png" width="45%" />
 </p>
 <p align="center">
-  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-3.png" width="45%" />
-  <img src="https://codeberg.org/subhangadirli/gazan/media/branch/master/docs/preview-5.png" width="45%" />
+  <img src="docs/preview-3.png" width="45%" />
+  <img src="docs/preview-5.png" width="45%" />
 </p>
 
 ## Features
